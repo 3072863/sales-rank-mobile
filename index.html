@@ -618,6 +618,9 @@
     let currentFilter = 'all';
     let currentCode = '';
     let loading = false;
+    let refreshClockStartedAt = 0;
+    let refreshClockPhase = '';
+    let refreshClockTimer = null;
     let lastDashboardStatus = '正在连接实时数据…';
     let visibleLimit = PAGE_SIZE;
     let lastFilterKey = '';
@@ -903,6 +906,39 @@
       if (text) text.textContent = loading ? '刷新中' : '刷新';
       button.title = loading ? '正在刷新库存，请稍候' : '刷新库存数据';
       button.setAttribute('aria-label', button.title);
+    }
+
+    function refreshElapsedText() {
+      const elapsedMs = Math.max(0, Date.now() - refreshClockStartedAt);
+      const elapsed = elapsedMs < 5000
+        ? (elapsedMs / 1000).toFixed(1) + ' 秒'
+        : Math.floor(elapsedMs / 1000) + ' 秒';
+      return refreshClockPhase + ' · 已 ' + elapsed;
+    }
+
+    function updateRefreshClock() {
+      if (!refreshClockStartedAt) return;
+      $('updated').textContent = refreshElapsedText();
+    }
+
+    function startRefreshClock(phase) {
+      refreshClockStartedAt = Date.now();
+      refreshClockPhase = phase;
+      clearInterval(refreshClockTimer);
+      updateRefreshClock();
+      refreshClockTimer = setInterval(updateRefreshClock, 250);
+    }
+
+    function setRefreshPhase(phase) {
+      refreshClockPhase = phase;
+      updateRefreshClock();
+    }
+
+    function stopRefreshClock() {
+      clearInterval(refreshClockTimer);
+      refreshClockTimer = null;
+      refreshClockStartedAt = 0;
+      refreshClockPhase = '';
     }
 
     function setConnectionState(state = 'live') {
@@ -2342,10 +2378,15 @@
         let data = null;
         const deadline = Date.now() + 180000;
         while (Date.now() < deadline) {
-          await new Promise((resolve) => setTimeout(resolve, 1500));
-          data = await fetchDashboard();
+          await new Promise((resolve) => setTimeout(resolve, 700));
+          try {
+            data = await fetchDashboard();
+          } catch (error) {
+            continue;
+          }
           const restock = data && data.details && data.details.restock || {};
           if (!restock.running && num(restock.inventory_attempt_seq) > beforeAttempt) break;
+          if (restock.running) setRefreshPhase('快麦同步中，完成后自动更新');
         }
         if (!data) throw new Error('等待库存同步超时');
         const restock = data.details.restock || {};
@@ -2361,18 +2402,28 @@
         if (manual) showToast('库存更新失败：' + error.message);
       } finally {
         inventorySyncing = false;
+        stopRefreshClock();
         setRefreshState('idle');
       }
     }
 
     async function syncInventory(manual = false) {
+      if (inventorySyncing) {
+        if (manual) showToast('后台正在更新，完成后会自动刷新', 900);
+        return;
+      }
       if (STATIC_SNAPSHOT) {
         if (manual) {
           setRefreshState('loading');
-          $('updated').textContent = '正在连接实时库存…';
+          startRefreshClock('正在连接实时库存');
         }
-        if (!syncEnabled || manual) await resolveSyncBase(true);
+        // 已经连上实时服务时不再重复查 GitHub 地址，点击后直接提交刷新。
         if (!syncEnabled) {
+          if (!refreshClockStartedAt) startRefreshClock('正在连接实时库存');
+          await resolveSyncBase(true);
+        }
+        if (!syncEnabled) {
+          stopRefreshClock();
           setRefreshState('idle');
           setConnectionState('snapshot');
           $('updated').textContent = lastDashboardStatus
@@ -2382,33 +2433,36 @@
           return;
         }
       }
-      if (inventorySyncing) {
-        if (manual) showToast('后台正在更新，完成后会自动刷新', 900);
-        return;
-      }
       inventorySyncing = true;
       setRefreshState('loading');
+      if (!refreshClockStartedAt) startRefreshClock('正在提交刷新');
+      else setRefreshPhase('正在提交刷新');
       const before = latestDashboard && latestDashboard.details && latestDashboard.details.restock || {};
       const beforeAttempt = num(before.inventory_attempt_seq);
       const beforeInventory = num(before.inventory_seq);
       if (manual) {
-        $('updated').textContent = '正在刷新库存，完成后自动更新…';
-        showToast('已开始刷新库存，请稍候', 1200);
+        showToast('刷新已提交，完成后自动更新', 1200);
       }
       let started = false;
       try {
-        const response = await fetch(serviceUrl(REFRESH_API), {
+        const response = await fetchWithTimeout(serviceUrl(REFRESH_API), {
           method: 'POST',
           cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
           body: '{}',
-        });
+        }, 12000);
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const result = await response.json();
         if (result && result.success === false) throw new Error(result.msg || '无法开始同步');
         started = true;
+        setRefreshPhase('快麦同步中，完成后自动更新');
       } catch (error) {
         inventorySyncing = false;
+        if (STATIC_SNAPSHOT) {
+          syncEnabled = false;
+          apiBase = '';
+        }
+        stopRefreshClock();
         setRefreshState('idle');
         setConnectionState('error');
         $('updated').textContent = '库存同步失败：' + error.message;

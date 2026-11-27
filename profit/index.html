@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>电商利润测算器 · 多款对比</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231f3a93'/%3E%3Ctext x='50' y='50' font-size='74' text-anchor='middle' dominant-baseline='central'%3E%F0%9F%A7%84%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231f3a93'/%3E%3Ctext x='50' y='50' font-size='74' text-anchor='middle' dominant-baseline='central'%3E%F0%9F%A7%84%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f2f4f8; --fg:#1f2329; --muted:#7b8593; --line:#e2e6ed; --card:#fff;
+    --brand:#2f54eb; --brand-d:#1f3a93;
+    --green:#0e9f6e; --green-bg:#e6f7f1;
+    --red:#d92d20;   --red-bg:#fdecea;
+    --orange:#b45309;--orange-bg:#fdf3e3;
+    --blue-bg:#e8edff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  /* 手机端别被浏览器「字体自动放大 / 文字大小」再撑大一遍（安卓 UC/QQ/微信、iOS 都认这个） */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--fg);
+    padding-bottom:calc(env(safe-area-inset-bottom, 12px) + 12px);
+  }
+  .hdr{
+    background:linear-gradient(135deg,var(--brand-d),var(--brand));
+    color:#fff; padding:18px 18px 16px; position:sticky; top:0; z-index:20;
+    box-shadow:0 2px 10px rgba(31,58,147,.25);
+  }
+  .hdr h1{font-size:19px;font-weight:600;}
+  .hdr p{font-size:12px;opacity:.88;margin-top:8px;}
+  .hdr h1{display:flex;align-items:center;gap:9px;}
+  .hdr .logo{
+    flex:0 0 auto; width:34px; height:34px; border-radius:11px; font-size:19px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.34);
+  }
+  .wrap{max-width:1460px;margin:0 auto;padding:14px 14px 30px;}
+  .section-title{
+    font-size:14px;font-weight:600;color:var(--brand-d);
+    margin:20px 2px 10px; display:flex; align-items:center; gap:6px;
+  }
+  .section-title::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--brand);}
+  .section-title .sp{flex:1;}
+
+  .btn{
+    font:inherit; font-size:12px; line-height:1; padding:7px 10px;
+    border:1px solid var(--line); background:#fff; color:#3c4652;
+    border-radius:8px; cursor:pointer;
+  }
+  .btn:hover{border-color:#c4cbdb;background:#f7f9fd;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .btn.primary:hover{background:#2749d6;border-color:#2749d6;}
+  .btn.danger:hover{border-color:#f3b7b1;color:var(--red);background:#fff6f5;}
+
+  .ov-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .ov-head h2{font-size:15px;font-weight:600;}
+  .ov-head .sp{flex:1;}
+  .card-block{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:14px;box-shadow:0 1px 4px rgba(31,58,147,.06);
+  }
+  .rank-line{
+    font-size:12.5px;line-height:1.7;color:#3c4652;background:#f7f9fd;
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:10px;
+  }
+  .rank-line b{color:var(--brand-d);}
+  .rank-line .warn{color:var(--red);}
+
+  .tag{font-size:10.5px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid transparent;}
+  .tag.g{background:var(--green-bg);color:var(--green);}
+  .tag.r{background:var(--red-bg);color:var(--red);}
+  .tag.o{background:var(--orange-bg);color:var(--orange);}
+  .tag.b{background:var(--blue-bg);color:var(--brand-d);}
+
+  /* ---------- 对比总览：一款一列，一列 = 一块独立面板（靠留白 + 细边分开，不做硬网格） ---------- */
+  /* 对比区不再套白卡：左右边界和上面的排名行 / 下面「通用成本与费用」白卡对齐 */
+  .cmp-block{padding:0;}
+  .cmp-wrap{
+    overflow-x:auto;-webkit-overflow-scrolling:touch;
+    background:#eff3fa;border-radius:14px;
+    /* 表格的 border-spacing 会在左右各留出 --gx（14px）的外边距，往两边各拉出来
+       一格，第一列面板 / 最后一列面板就正好压在内容边界上（不然左右各缩进 24px） */
+    margin:0 -14px;
+  }
+  .cmp{--gx:14px;border-collapse:separate;border-spacing:var(--gx) 0;width:100%;}
+  .cmp th,.cmp td{border:0;background:transparent;padding:9px 13px;font-size:12.5px;white-space:nowrap;vertical-align:middle;}
+  /* 最左一列：项目名。横向滚动时钉住不动；也做成一块窄面板，和每款同一套描边 */
+  .cmp .kx{
+    position:sticky;left:0;z-index:2;
+    text-align:left;width:1%;line-height:1.35;
+    font-size:11.5px;font-weight:500;color:#7f8a9b;
+    background:#fff;border-left:1px solid #e8eef8;border-right:1px solid #e8eef8;
+    border-top:1px solid #f2f5fb;
+  }
+  /* 左列表头：和每款表头同一套「顶盖 + 圆角 + 小装饰条」，只是灰一档 */
+  .cmp thead .kx{
+    z-index:3;position:relative;text-align:center;
+    padding:14px 10px 11px;border-radius:14px 14px 0 0;
+    border:1px solid #e8eef8;border-bottom:0;
+    background:linear-gradient(180deg,#fbfcff,#f3f6fc);
+    font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#a7b0bf;
+  }
+  .cmp thead .kx::before{
+    content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    width:22px;height:3px;border-radius:3px;background:#dde5f3;
+  }
+  /* 钉住那列右边的缝也得盖住，否则横向滚动时内容会从缝里透出来（缝是画布色，不是面板色） */
+  .cmp .kx::after{
+    content:"";position:absolute;top:0;bottom:0;
+    right:calc(-1 * var(--gx));width:var(--gx);background:#eff3fa;
+  }
+  /* 左列这块面板也要收底圆角（它没有 data-pid，单独写一条） */
+  .cmp tbody tr:last-child .kx{border-bottom:1px solid #e8eef8;border-radius:0 0 14px 14px;}
+  /* 每款一块面板：表头顶盖 + 圆角，表体左右描边，最后一行收圆角 */
+  .cmp thead th.col{
+    position:relative;text-align:center;font-weight:600;color:#39435a;
+    background:linear-gradient(180deg,#ffffff,#f7faff);
+    border:1px solid #e8eef8;border-bottom:0;border-radius:14px 14px 0 0;
+    padding:14px 10px 11px;
+  }
+  .cmp thead th.col::before{
+    content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    width:22px;height:3px;border-radius:3px;background:#dde5f3;
+  }
+  .cmp tbody td[data-pid]{
+    background:#fff;border-left:1px solid #e8eef8;border-right:1px solid #e8eef8;
+    border-top:1px solid #f2f5fb;
+  }
+  .cmp tbody tr:last-child td[data-pid]{border-bottom:1px solid #e8eef8;border-radius:0 0 14px 14px;}
+  .cmp thead th.col.top{border-color:#cfe9dd;background:linear-gradient(180deg,#f8fdfb,#edf9f3);}
+  .cmp thead th.col.top::before{background:linear-gradient(90deg,#3ecf9a,#0e9f6e);}
+  .cmp thead th.col.loss .nm{color:var(--red);}
+  .cmp .rk{
+    display:inline-flex;width:17px;height:17px;border-radius:50%;background:#eef1f7;color:#6b7688;
+    font-size:10px;font-weight:700;align-items:center;justify-content:center;margin-right:5px;vertical-align:-3px;
+  }
+  .cmp thead th.col.top .rk{background:var(--green);color:#fff;}
+  .cmp thead .nm{font-size:13px;}
+  .cmp thead .ov-tags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px;}
+  .cmp thead .ov-tags:empty{display:none;}
+  /* 组名（结果 / 参数 / 推算）：只写在左边留白里，不把每款的面板切开 */
+  .cmp tr.gsep td{border:0;background:transparent;}
+  .cmp tr.gsep td.gh.kx{background:#fff;border-top:1px solid #eef2f9;}
+  .cmp tr.gsep td.gh[data-pid]{background:#fff;border-left:1px solid #e8eef8;border-right:1px solid #e8eef8;border-top:1px solid #eef2f9;}
+  .cmp td.gh.kx{padding:16px 0 5px 13px;color:#a7b0bf;font-size:10.5px;font-weight:700;letter-spacing:.18em;}
+  .cmp td.gh.kx::before{
+    content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+    background:#ccd7e9;margin-right:6px;vertical-align:1.5px;
+  }
+  .cmp td.outcell{text-align:center;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;color:#3c4652;}
+  .cmp td.outcell.best{background:#f0faf6;color:var(--green);font-weight:700;}
+  .cmp td.outcell.loss{color:var(--red);}
+  .cmp td.incell{padding:5px 9px;}
+  .cmp td.incell input{
+    width:100%;min-width:70px;font:inherit;font-size:15px;font-weight:700;color:var(--brand-d);
+    text-align:center;background:#f7f9fd;border:1px solid #e6ecf6;border-radius:10px;
+    padding:9px 4px;outline:none;vertical-align:middle;
+  }
+  .cmp td.incell input:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,84,235,.12);}
+  .cmp tr.opsrow td{text-align:center;white-space:normal;padding:8px 6px 12px;vertical-align:middle;}
+  .cmp .warn{color:var(--red);}
+  .mini{
+    font:inherit;font-size:11px;line-height:1;padding:5px 7px;margin:0 1px;
+    border:1px solid var(--line);background:#fff;color:#3c4652;border-radius:7px;cursor:pointer;
+  }
+  .mini:hover{background:#f7f9fd;border-color:#c4cbdb;}
+  .mini.danger{color:var(--red);}
+  .mini.danger:hover{border-color:#f3b7b1;background:#fff6f5;}
+  .mini:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* ---------- 2026-11-13：款式改成横排，每款独占一行 ---------- */
+  .cmp.rows{min-width:1220px;border-spacing:0 8px;table-layout:auto;}
+  .cmp.rows thead th{
+    padding:9px 10px 8px;background:#e8eef8;color:#6d7890;
+    font-size:11px;font-weight:700;text-align:center;
+    border-top:1px solid #dbe4f1;border-bottom:1px solid #dbe4f1;
+  }
+  .cmp.rows thead th:first-child{border-left:1px solid #dbe4f1;border-radius:10px 0 0 10px;}
+  .cmp.rows thead th:last-child{border-right:1px solid #dbe4f1;border-radius:0 10px 10px 0;}
+  .cmp.rows thead th.g-start{border-left:2px solid #cbd7e9;}
+  .cmp.rows tbody th.col{
+    position:sticky;left:0;z-index:3;width:190px;min-width:190px;max-width:190px;
+    height:84px;padding:12px 13px;text-align:left;white-space:normal;
+    background:linear-gradient(180deg,#fbfcff,#f3f6fc);
+    border:1px solid #e8eef8;border-radius:13px 0 0 13px;
+  }
+  .cmp.rows tbody th.col::before{display:none;}
+  .cmp.rows .product-head{
+    display:grid;align-items:center;gap:5px;min-height:28px;
+    grid-template-columns:12px 17px 42px minmax(0,1fr);
+  }
+  .cmp.rows .drag-grip{
+    display:flex;align-items:center;justify-content:center;width:12px;height:28px;
+    color:#a3adbe;font-size:11px;line-height:1;letter-spacing:-2px;
+    cursor:grab;user-select:none;touch-action:none;
+  }
+  .cmp.rows .drag-grip:hover{color:var(--brand);}
+  .cmp.rows .drag-grip:active{cursor:grabbing;color:var(--brand);}
+  .cmp.rows .product-head .rk{margin-right:0;flex:none;}
+  .cmp.rows .product-head .nm{
+    min-width:0;height:28px;font-size:14px;font-weight:700;
+    line-height:28px;color:var(--brand-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .cmp.rows .product-head .product-note{
+    min-width:0;width:100%;height:28px;font:inherit;font-size:11px;font-weight:500;
+    color:#59667a;background:#f7f9fd;border:1px solid #dce5f2;border-radius:8px;
+    padding:0 7px;line-height:26px;outline:none;text-overflow:ellipsis;
+  }
+  .cmp.rows .product-head .product-note::placeholder{color:#a5afbf;font-weight:400;}
+  .cmp.rows .product-head .product-note:hover{border-color:#c7d3e5;background:#fff;}
+  .cmp.rows .product-head .product-note:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(47,84,235,.12);}
+  .cmp.rows thead .nm{font-size:inherit;}
+  .cmp.rows .ov-tags{display:flex;flex-wrap:wrap;justify-content:flex-start;align-content:flex-start;gap:2px 4px;margin-top:3px;}
+  .cmp.rows .ov-tags .tag{display:inline-flex;align-items:center;white-space:nowrap;font-size:9.5px;line-height:1;padding:2px 5px;}
+  .cmp.rows tbody td{
+    background:#fff;border-top:1px solid #e8eef8;border-bottom:1px solid #e8eef8;
+    border-left:1px solid #f2f5fb;border-right:1px solid #f2f5fb;
+  }
+  .cmp.rows tbody td.g-start{border-left:2px solid #e1e8f3;}
+  .cmp.rows tbody td:last-child{border-right:1px solid #e8eef8;border-radius:0 13px 13px 0;}
+  .cmp.rows tbody tr.top th.col{border-color:#bfe4d4;background:linear-gradient(180deg,#f8fdfb,#edf9f3);}
+  .cmp.rows tbody tr.top td{background:#fbfffd;border-color:#d9eee5;}
+  .cmp.rows tbody tr.top .rk{background:var(--green);color:#fff;}
+  .cmp.rows tbody tr.loss th.col{background:linear-gradient(180deg,#fffafa,#fff1f0);border-color:#f3cbc7;}
+  .cmp.rows tbody td.incell{padding:6px 7px;}
+  .cmp.rows tbody td.incell input{min-width:72px;padding:8px 5px;font-size:14px;}
+  .cmp.rows tbody td.outcell{min-width:78px;font-size:13px;}
+  .cmp.rows th.rescol,.cmp.rows td.rescol{width:120px;min-width:120px;}
+  .cmp.rows th.rescol{font-size:12px;}
+  .cmp.rows td.outcell.rescol{font-size:15px;}
+  .cmp.rows tbody td.ops{padding:8px 10px;text-align:center;white-space:nowrap;}
+  .cmp.rows tbody td.ops .mini{white-space:nowrap;}
+  .cmp.rows tbody td.outcell.best{background:#eaf8f2;color:var(--green);font-weight:700;}
+  .cmp.rows .warn{color:var(--red);}
+  .cmp.rows tbody tr.dragging{opacity:.52;}
+  .cmp.rows tbody tr.drop-before th.col{box-shadow:inset 0 3px 0 var(--brand);}
+  .cmp.rows tbody tr.drop-after th.col{box-shadow:inset 0 -3px 0 var(--brand);}
+
+  /* ---------- 2026-11-13：投放实算（复用上方每款毛利率） ---------- */
+  .campaign-card{padding:14px;}
+  .campaign-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .campaign-inputs .field input{font-size:18px;font-weight:700;color:var(--brand-d);text-align:center;}
+  .campaign-table-cap{font-size:11.5px;color:var(--muted);margin:14px 1px 7px;}
+  .campaign-table-wrap{margin-top:9px;border:1px solid #e2e8f2;border-radius:12px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .campaign-table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;}
+  .campaign-table th,.campaign-table td{padding:10px 12px;text-align:center;white-space:nowrap;border-bottom:1px solid #edf1f7;}
+  .campaign-table th{background:#f3f6fc;color:#6d7890;font-size:11px;font-weight:700;}
+  .campaign-table th:first-child,.campaign-table td:first-child{text-align:left;}
+  .campaign-table tbody tr:last-child td{border-bottom:0;}
+  .campaign-table tbody tr.top td{background:#f8fdfb;}
+  .campaign-table .pname{font-size:13px;font-weight:700;color:var(--brand-d);}
+  .campaign-table .pnote{
+    display:inline-block;margin-left:6px;padding:2px 6px;border-radius:999px;
+    background:#f3f6fc;color:#637086;font-size:10.5px;font-weight:500;
+    max-width:120px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;
+  }
+  /* 老板口径：红 = 赚钱，绿 = 亏钱（仅投放实算区） */
+  .campaign-table .good{color:var(--red);font-weight:700;}
+  .campaign-table .bad{color:var(--green);font-weight:700;}
+  .campaign-table .tag.g{background:var(--red-bg);color:var(--red);}
+  .campaign-table .tag.r{background:var(--green-bg);color:var(--green);}
+  .campaign-table .campaign-empty{text-align:center;padding:20px;color:var(--muted);}
+  .campaign-hint{
+    margin-top:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+    background:#f7f9fd;color:#3c4652;font-size:12px;line-height:1.7;
+  }
+  .campaign-hint.good{background:var(--red-bg);border-color:#f3cbc7;color:#a92217;}
+  .campaign-hint.bad{background:var(--green-bg);border-color:#bfe4d4;color:#086d4c;}
+  .campaign-hint.warn{background:var(--orange-bg);border-color:#f1d5a8;color:#7a4308;}
+  .campaign-formula{font-size:11px;line-height:1.65;color:var(--muted);margin-top:8px;}
+
+  .field label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:5px;}
+  .field input{
+    width:100%;font:inherit;font-size:14px;color:var(--fg);
+    border:1px solid var(--line);border-radius:9px;background:#fff;
+    padding:9px 10px;outline:none;
+  }
+  .field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,84,235,.12);}
+  .key-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .fee-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  /* 发货就算 5 项压成一行；成交才算 3 项等宽，两行输入框左右边缘对齐 */
+  .fee-grid.five{grid-template-columns:repeat(5,1fr);}
+  .fee-grid.three{grid-template-columns:repeat(3,1fr);}
+  .fee-group + .fee-group{margin-top:14px;}
+  .fee-group .fee-grid{background:#fbfcff;border:1px solid var(--line);border-radius:10px;padding:10px;}
+  .fee-cap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:600;color:#3c4652;margin-bottom:8px;}
+  .fee-cap em{font-style:normal;font-weight:400;font-size:11px;color:var(--muted);}
+  .fee-cap .dot{width:7px;height:7px;border-radius:50%;flex:none;}
+  .fee-cap .dot.ship{background:var(--orange);}
+  .fee-cap .dot.trade{background:var(--brand);}
+  .key-grid .field input{font-size:18px;font-weight:700;color:var(--brand-d);text-align:center;}
+  .key-grid .field label{text-align:center;}
+  .rrline{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.7;}
+  .rrline b{color:var(--brand-d);font-variant-numeric:tabular-nums;}
+  .rrline .rrbad{color:var(--red);font-weight:600;}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .acts .sp{flex:1;}
+
+  .note{font-size:11.5px;color:var(--muted);line-height:1.8;margin-top:12px;}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);
+    background:#1f2329;color:#fff;font-size:12.5px;padding:9px 14px;border-radius:9px;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:60;max-width:88vw;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+
+  .modal{
+    position:fixed;inset:0;background:rgba(20,25,40,.45);z-index:80;
+    display:none;align-items:center;justify-content:center;padding:16px;
+  }
+  .modal.on{display:flex;}
+  .modal-box{
+    background:#fff;border-radius:14px;padding:14px;width:100%;max-width:520px;
+    box-shadow:0 12px 40px rgba(15,25,60,.28);
+  }
+  .modal-box h3{font-size:14px;font-weight:600;margin-bottom:8px;}
+  .modal-box textarea{
+    width:100%;height:210px;font:inherit;font-size:12.5px;line-height:1.7;
+    border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical;
+    outline:none;color:var(--fg);background:#fbfcff;
+  }
+  .modal-box .acts{margin-top:10px;}
+  .modal-box .tip{font-size:11.5px;color:var(--muted);margin-top:8px;}
+
+  .mobile-tabbar{display:none;}
+  .mobile-pane{display:contents;}
+  .mobile-compare,.campaign-mobile-list{display:none;}
+  .mobile-title{display:none;}
+
+  @media (max-width:720px){
+    .fee-grid{grid-template-columns:repeat(2,1fr);}
+    .fee-grid.five,.fee-grid.three{grid-template-columns:repeat(2,1fr);}
+    .key-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:560px){
+    /* 手机：整体收紧一档，一屏尽量多看几行（只动观感，不动任何口径） */
+    .hdr{padding:9px 12px 8px;}
+    .hdr h1{font-size:15px;gap:7px;line-height:1.25;}
+    .hdr .logo{width:25px;height:25px;border-radius:8px;font-size:14px;}
+    .hdr p{font-size:10.5px;line-height:1.45;margin-top:3px;opacity:.82;}
+    .pc-only{display:none;}
+    .wrap{padding:8px 8px 20px;}
+
+    .section-title{font-size:13px;margin:12px 2px 7px;}
+    .section-title::before{height:13px;width:3px;}
+    .ov-head{gap:6px;margin-bottom:6px;flex-wrap:wrap;row-gap:6px;}
+    .ov-head .section-title{flex:1 1 100%;}
+    .ov-head .sp{flex:1 1 0;min-width:0;}
+    .btn{font-size:11.5px;padding:6px 9px;border-radius:7px;}
+
+    .rank-line{font-size:11.5px;line-height:1.6;padding:7px 9px;margin-bottom:8px;border-radius:9px;}
+    .note{font-size:11px;line-height:1.65;margin-top:8px;}
+
+    .card-block{padding:10px;border-radius:12px;}
+    .tag{font-size:10px;padding:3px 6px;}
+    .campaign-card{padding:10px;}
+    .campaign-inputs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .campaign-inputs .field:first-child{grid-column:1 / -1;}
+    .campaign-inputs .field input{font-size:16px;padding:7px 8px;}
+    .campaign-table-cap{font-size:10.5px;margin-top:11px;}
+    .campaign-table{min-width:720px;}
+    .campaign-table th,.campaign-table td{padding:8px 9px;font-size:11px;}
+    .campaign-hint{font-size:11px;line-height:1.6;padding:8px 9px;}
+    .campaign-formula{font-size:10.5px;}
+
+    .cmp-block{padding:0;}
+    .cmp-wrap{margin:0 -8px;}
+    .cmp{--gx:8px;}
+    .cmp thead .kx{padding:11px 6px 8px;font-size:9.5px;border-radius:11px 11px 0 0;}
+    .cmp thead .kx::before{top:5px;width:16px;height:2px;}
+    .cmp tbody tr:last-child .kx{border-radius:0 0 11px 11px;}
+    .cmp td.gh.kx::before{width:4px;height:4px;margin-right:4px;}
+    .cmp th,.cmp td{font-size:11.5px;padding:6px 7px;}
+    .cmp td.outcell{font-size:12.5px;}
+    .cmp td.gh.kx{padding:13px 0 4px 8px;font-size:9.5px;}
+    .cmp thead th.col{padding:11px 6px 8px;border-radius:11px 11px 0 0;}
+    .cmp thead th.col::before{top:5px;width:16px;height:2px;}
+    .cmp thead .ov-tags{gap:2px;margin-top:2px;}
+    .cmp thead .ov-tags .tag{font-size:9px;padding:2px 4px;}
+    .cmp td.incell{padding:3px 4px;}
+    .cmp td.incell input{min-width:58px;font-size:14px;padding:7px 2px;}
+    .cmp tbody tr:last-child td[data-pid]{border-radius:0 0 11px 11px;}
+    .cmp thead .nm{font-size:11.5px;}
+    .cmp.rows .product-head .nm{height:24px;font-size:12px;}
+    .cmp.rows .product-head .product-note{height:24px;font-size:10px;padding:0 5px;line-height:22px;}
+    .cmp .kx{font-size:10.5px;}
+    .mini{font-size:10px;padding:4px 5px;margin:0 1px;}
+    .cmp tr.opsrow td{padding:5px 4px 9px;}
+    .cmp tr.opsrow .mini{display:block;width:100%;margin:3px 0;padding:5px 4px;}
+
+    .key-grid{grid-template-columns:repeat(2,1fr);gap:7px;}
+    .key-grid .field input{font-size:16px;padding:7px 8px;}
+    .field label{font-size:11px;margin-bottom:4px;}
+
+    .fee-group + .fee-group{margin-top:11px;}
+    .fee-group .fee-grid{padding:8px;gap:7px;}
+    .fee-cap{font-size:11px;margin-bottom:6px;}
+    .fee-cap em{font-size:10.5px;}
+  }
+
+  /* 手机 + 4 款以上：再收紧一档，5 款也能一屏横着看完（3 款完全不受影响） */
+  @media (max-width:560px){
+    body.cmp-narrow .cmp-block{padding:0;}
+    body.cmp-narrow .cmp-wrap{margin:0 -5px;}
+    body.cmp-narrow .cmp{--gx:5px;}
+    body.cmp-narrow .cmp thead .kx{padding:9px 3px 6px;font-size:9px;letter-spacing:0;border-radius:9px 9px 0 0;}
+    body.cmp-narrow .cmp thead .kx::before{width:12px;height:2px;}
+    body.cmp-narrow .cmp tbody tr:last-child .kx{border-radius:0 0 9px 9px;}
+    body.cmp-narrow .cmp td.gh.kx::before{width:3px;height:3px;margin-right:3px;vertical-align:1px;}
+    body.cmp-narrow .cmp th,body.cmp-narrow .cmp td{font-size:10px;padding:4px 2px;}
+    body.cmp-narrow .cmp td.gh.kx{padding:9px 0 3px 4px;font-size:9px;letter-spacing:0;}
+    body.cmp-narrow .cmp thead th.col{padding:9px 3px 6px;border-radius:9px 9px 0 0;}
+    body.cmp-narrow .cmp thead th.col::before{width:12px;height:2px;}
+    body.cmp-narrow .cmp thead .nm{font-size:10px;}
+    body.cmp-narrow .cmp .kx{font-size:9px;padding:4px 3px 4px 4px;}
+    body.cmp-narrow .cmp .rk{width:14px;height:14px;font-size:8.5px;margin-right:2px;}
+    body.cmp-narrow .cmp.rows .product-head{grid-template-columns:10px 14px 36px minmax(0,1fr);gap:4px;}
+    body.cmp-narrow .cmp.rows .drag-grip{width:10px;font-size:9px;}
+    body.cmp-narrow .cmp thead .ov-tags{gap:2px;margin-top:2px;}
+    body.cmp-narrow .cmp thead .ov-tags .tag{font-size:8px;padding:1px 3px;}
+    body.cmp-narrow .cmp td.incell{padding:3px 2px;}
+    body.cmp-narrow .cmp td.incell input{min-width:38px;font-size:12px;padding:6px 1px;border-radius:7px;}
+    body.cmp-narrow .cmp td.outcell{font-size:10px;}
+    body.cmp-narrow .cmp tbody tr:last-child td[data-pid]{border-radius:0 0 9px 9px;}
+    body.cmp-narrow .cmp tr.opsrow td{padding:4px 2px 8px;}
+    body.cmp-narrow .cmp tr.opsrow .mini{font-size:9px;padding:4px 2px;margin:2px 0;}
+  }
+
+  /* 手机卡片视图：不再把 12 列桌面表格塞进窄屏横向拖，改成每款一张竖卡 */
+  @media (max-width:560px){
+    html,body{max-width:100%;overflow-x:hidden!important;}
+    .mobile-tabbar{
+      position:sticky;top:0;z-index:40;display:grid!important;grid-template-columns:repeat(3,1fr);
+      padding:5px 8px;background:rgba(242,244,248,.96);border-bottom:1px solid #dfe5ee;
+      box-shadow:0 5px 14px rgba(31,58,147,.06);backdrop-filter:blur(10px);
+    }
+    .mobile-tabbar button{
+      min-height:40px;padding:0 8px;border:0;border-radius:9px;background:transparent;
+      color:#6f7b8e;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+    }
+    .mobile-tabbar button.active{background:var(--brand);color:#fff;box-shadow:0 3px 9px rgba(47,84,235,.2);}
+    .mobile-pane{display:none!important;}
+    body[data-mobile-tab="overview"] #mobileOverviewSection,
+    body[data-mobile-tab="campaign"] #mobileCampaignSection,
+    body[data-mobile-tab="fees"] #mobileFeesSection{display:block!important;}
+    .mobile-pane > .ov-head{margin-top:0!important;}
+    .cmp-wrap{
+      display:none!important;
+    }
+    .mobile-compare{display:grid!important;gap:10px!important;width:100%;min-width:0;}
+    .m-product{
+      position:relative;width:100%;min-width:0;padding:10px;background:#fff;
+      border:1px solid #dfe6f0;border-radius:14px;box-shadow:0 2px 8px rgba(31,58,147,.055);
+      transition:box-shadow .16s,border-color .16s;
+    }
+    .m-product.top{border-color:#c8e8db;background:#fbfefd;}
+    .m-product.dragging{opacity:.62;box-shadow:0 8px 22px rgba(31,58,147,.16);}
+    .m-product.drop-before{box-shadow:inset 0 3px 0 var(--brand),0 2px 8px rgba(31,58,147,.055);}
+    .m-product.drop-after{box-shadow:inset 0 -3px 0 var(--brand),0 2px 8px rgba(31,58,147,.055);}
+    .m-product-head{
+      width:100%;display:grid!important;grid-template-columns:22px 25px minmax(48px,auto) minmax(0,1fr)!important;
+      gap:6px!important;align-items:center;
+    }
+    .m-product .drag-grip{
+      width:22px!important;height:40px!important;font-size:14px!important;letter-spacing:-1px!important;
+      display:flex;align-items:center;justify-content:center;border-radius:8px;background:#f1f4fa;color:#8591a5;
+      cursor:grab;user-select:none;touch-action:none;
+    }
+    .m-product .rk{
+      width:25px!important;height:25px!important;font-size:11px!important;margin:0!important;
+      display:inline-flex;align-items:center;justify-content:center;border-radius:50%;
+      background:#eef2f9;color:#7b8593;font-weight:700;
+    }
+    .m-product .top .rk{background:var(--green);color:#fff;}
+    .m-product .nm{
+      height:30px!important;font-size:15px!important;line-height:30px!important;overflow:visible!important;
+      text-overflow:clip!important;color:var(--brand-d);font-weight:700;white-space:nowrap;
+    }
+    .m-product .product-note{
+      width:100%!important;height:40px!important;min-width:0!important;padding:0 10px!important;
+      font-size:16px!important;line-height:38px!important;border-radius:9px!important;
+      color:#59667a!important;background:#f7f9fd!important;border:1px solid #dce5f2!important;
+      outline:none!important;box-shadow:none!important;
+    }
+    .m-product .product-note::placeholder{color:#a5afbf!important;font-weight:400!important;}
+    .m-product .product-note:focus{border-color:var(--brand)!important;background:#fff!important;box-shadow:0 0 0 3px rgba(47,84,235,.12)!important;}
+    .m-product .ov-tags{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;margin:7px 0 2px;}
+    .m-product .ov-tags .tag{font-size:10px;padding:3px 7px;border-radius:999px;}
+    .m-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px;}
+    .m-summary .m-cell{min-height:52px;padding:6px 5px;border-radius:8px;}
+    .m-summary .m-cell::before{font-size:9px;}
+    .m-summary .m-result{font-size:14px;white-space:nowrap;}
+    .m-editor{margin-top:7px;border:1px solid #dfe6f0;border-radius:10px;background:#fbfcff;overflow:hidden;}
+    .m-editor > summary{
+      min-height:38px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;
+      color:#526079;font-size:12px;font-weight:700;cursor:pointer;list-style:none;
+    }
+    .m-editor > summary::-webkit-details-marker{display:none;}
+    .m-editor > summary::after{content:"展开 ▾";font-size:10.5px;color:var(--brand);font-weight:600;}
+    .m-editor[open] > summary::after{content:"收起 ▴";}
+    .m-editor[open] > summary{border-bottom:1px solid #e5ebf4;background:#f4f7fc;}
+    .m-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px;}
+    .m-cell{
+      display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:58px;
+      padding:7px 9px;background:#f7f9fd;border:1px solid #e6ecf5;border-radius:10px;
+    }
+    .m-cell::before{
+      content:attr(data-label);display:block;margin-bottom:3px;
+      color:#7b8593;font-size:10px;font-weight:600;line-height:1.2;white-space:nowrap;
+    }
+    .m-result{font-size:17px;font-weight:700;color:#2e3a4b;text-align:left;}
+    .m-result.best{background:#edf9f3;color:var(--green);}
+    .m-result.loss{color:var(--red);}
+    .m-input{padding:6px 8px;background:#fff;}
+    .m-input input{
+      width:100%!important;min-width:0!important;min-height:35px!important;padding:2px 0!important;
+      font-size:16px!important;line-height:1.25!important;text-align:left!important;
+      background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    }
+    .m-input:focus-within{
+      border-color:var(--brand)!important;background:#fff!important;box-shadow:0 0 0 3px rgba(47,84,235,.1);
+    }
+    .m-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 8px 8px;}
+    .m-actions .mini{
+      display:block!important;width:100%!important;min-height:38px!important;margin:0!important;
+      padding:8px 5px!important;font-size:12px!important;border-radius:9px!important;
+    }
+
+    .campaign-table-wrap{display:none!important;}
+    .campaign-mobile-list{display:grid!important;gap:8px;width:100%;min-width:0;}
+    .m-campaign-card{
+      width:100%;min-width:0;padding:9px;background:#f8fafd;
+      border:1px solid #e2e8f2;border-radius:12px;
+    }
+    .m-campaign-head{display:flex;align-items:center;gap:6px;padding:3px 2px 8px;min-width:0;}
+    .m-campaign-head .pname{font-size:15px;color:var(--brand-d);font-weight:700;}
+    .m-campaign-head .pnote{max-width:190px;font-size:10.5px;}
+    .m-campaign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+    .m-campaign-cell{
+      min-width:0;min-height:50px;padding:6px 5px;background:#fff;
+      border:1px solid #e8edf5;border-radius:8px;
+    }
+    .m-campaign-cell::before{
+      content:attr(data-label);display:block;margin-bottom:3px;
+      color:#7b8593;font-size:9px;font-weight:600;line-height:1.2;white-space:nowrap;
+    }
+    .m-campaign-verdict{display:flex;align-items:center;justify-content:space-between;}
+    .m-campaign-verdict::before{margin:0;}
+    .m-campaign-empty{padding:14px;text-align:center;color:var(--muted);background:#f8fafd;border-radius:10px;}
+
+    .ov-head .btn{min-height:38px!important;font-size:12px!important;}
+    .field input,.key-grid .field input,.campaign-inputs .field input{font-size:16px!important;min-height:40px!important;}
+  }
+
+  /* ---------- 2026-11-13：手机端「单款工作台」 ---------- */
+  @media (max-width:560px){
+    body{
+      min-height:100vh;
+      padding-bottom:calc(82px + env(safe-area-inset-bottom, 0px));
+      background:#eef2f8;
+    }
+    .hdr{
+      position:static;padding:12px 14px 13px;
+      background:linear-gradient(135deg,#13213b,#1d3763);
+      box-shadow:0 8px 24px rgba(19,33,59,.2);
+    }
+    .hdr h1{font-size:18px;line-height:1.3;font-weight:700;}
+    .hdr .logo{width:30px;height:30px;border-radius:10px;font-size:16px;}
+    .hdr p{display:none;}
+    .pc-title{display:none;}
+    .mobile-title{display:inline;color:rgba(255,255,255,.72);font-weight:500;}
+    .wrap{padding:10px 10px 26px;}
+
+    .mobile-tabbar{
+      position:fixed;left:50%;right:auto;top:auto;
+      bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+      width:min(430px,calc(100% - 20px));transform:translateX(-50%);
+      z-index:45;padding:6px;border:1px solid #dce4f0;border-radius:16px;
+      background:rgba(255,255,255,.94);box-shadow:0 12px 34px rgba(19,33,59,.18);
+      backdrop-filter:blur(14px);
+    }
+    .mobile-tabbar button{min-height:46px;border-radius:11px;font-size:13px;}
+    .mobile-tabbar button.active{
+      background:#e66f2f;box-shadow:0 5px 14px rgba(230,111,47,.24);
+    }
+
+    #mobileOverviewSection .ov-head{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:7px;margin:0 0 8px;
+    }
+    #mobileOverviewSection .ov-head .section-title,
+    #mobileOverviewSection .ov-head .sp{display:none;}
+    #mobileOverviewSection .ov-head .btn{
+      width:100%;min-height:40px;padding:0 4px;font-size:12px;font-weight:600;
+      border-color:#dce4f0;background:#fff;box-shadow:0 2px 7px rgba(31,58,147,.04);
+    }
+    #mobileOverviewSection .ov-head .btn.primary{background:#13213b;border-color:#13213b;}
+    #rankLine{
+      margin-bottom:8px!important;padding:9px 11px!important;
+      border-radius:11px!important;background:#fff!important;
+      border-color:#dfe6f0!important;font-size:11.5px!important;line-height:1.65!important;
+      box-shadow:0 2px 8px rgba(31,58,147,.04);
+    }
+    #rankLine b{color:#c63f2f;}
+    #rankLine .warn{color:var(--green);}
+
+    .mobile-workspace{display:block!important;width:100%;min-width:0;}
+    .mw-tabs{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));
+      gap:6px;margin-bottom:9px;
+    }
+    .mw-tab{
+      position:relative;display:grid;grid-template-columns:17px minmax(0,1fr);
+      align-items:center;min-width:0;min-height:46px;overflow:hidden;
+      border:1px solid #dce4f0;border-radius:11px;background:#fff;
+      box-shadow:0 2px 7px rgba(31,58,147,.04);
+      transition:background .15s,border-color .15s,box-shadow .15s,opacity .15s;
+    }
+    .mw-tab.active{
+      border-color:#13213b;background:#13213b;
+      box-shadow:0 7px 16px rgba(19,33,59,.18);
+    }
+    .mw-tab .drag-grip{
+      width:17px;height:44px;display:flex;align-items:center;justify-content:center;
+      color:#97a3b5;background:#f1f4fa;font-size:11px;line-height:1;letter-spacing:-2px;
+      cursor:grab;user-select:none;touch-action:none;
+    }
+    .mw-tab.active .drag-grip{color:rgba(255,255,255,.78);background:rgba(255,255,255,.08);}
+    .mw-tab button{
+      min-width:0;height:44px;padding:0 4px;border:0;background:transparent;
+      color:#5f6d82;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis;cursor:pointer;
+    }
+    .mw-tab.active button{color:#fff;}
+    .mw-tab-rk{
+      display:inline-flex;align-items:center;justify-content:center;
+      width:16px;height:16px;margin-right:3px;border-radius:50%;
+      background:#edf1f8;color:#7a879b;font-size:9px;vertical-align:1px;
+    }
+    .mw-tab.active .mw-tab-rk{background:rgba(255,255,255,.16);color:#fff;}
+    .mw-tab.is-top::after{
+      content:"";position:absolute;right:5px;top:5px;width:6px;height:6px;
+      border-radius:50%;background:#e64d3b;box-shadow:0 0 0 2px #fff;
+    }
+    .mw-tab.active.is-top::after{box-shadow:0 0 0 2px #13213b;}
+    .mw-tab.dragging{opacity:.5;}
+    .mw-tab.drop-before{box-shadow:inset 3px 0 0 #e66f2f,0 2px 7px rgba(31,58,147,.04);}
+    .mw-tab.drop-after{box-shadow:inset -3px 0 0 #e66f2f,0 2px 7px rgba(31,58,147,.04);}
+
+    .mw-product{
+      width:100%;min-width:0;padding:11px;background:#fff;
+      border:1px solid #dfe6f0;border-radius:16px;
+      box-shadow:0 8px 24px rgba(31,58,147,.07);
+    }
+    .mw-product[hidden]{display:none!important;}
+    .mw-product.dragging{opacity:.55;}
+    .mw-product.drop-before{box-shadow:inset 0 3px 0 #e66f2f,0 8px 24px rgba(31,58,147,.07);}
+    .mw-product.drop-after{box-shadow:inset 0 -3px 0 #e66f2f,0 8px 24px rgba(31,58,147,.07);}
+    .mw-product-head{display:flex;align-items:center;gap:8px;min-width:0;}
+    .mw-headline{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-width:0;}
+    .mw-headline .rk{
+      width:23px!important;height:23px!important;margin:0!important;font-size:10px!important;
+    }
+    .mw-product.top .mw-headline .rk{background:#e64d3b;color:#fff;}
+    .mw-product .mw-name{
+      font-size:16px;line-height:1.2;font-weight:750;color:#17243b;white-space:nowrap;
+    }
+    .mw-product .product-note{
+      flex:1 1 auto;width:auto!important;min-width:0!important;height:38px!important;
+      padding:0 10px!important;border:1px solid #dce5f2!important;border-radius:9px!important;
+      background:#f6f8fc!important;color:#59667a!important;font-size:16px!important;
+      line-height:36px!important;outline:none!important;box-shadow:none!important;
+    }
+    .mw-product .product-note::placeholder{color:#a0aabb!important;font-weight:400!important;}
+    .mw-product .product-note:focus{
+      border-color:#e66f2f!important;background:#fff!important;
+      box-shadow:0 0 0 3px rgba(230,111,47,.12)!important;
+    }
+    .mw-product .ov-tags{display:flex;flex-wrap:wrap;gap:4px;margin:7px 1px 0;}
+    .mw-product .ov-tags:empty{display:none;}
+    .mw-product .ov-tags .tag{font-size:10px;padding:3px 7px;border-radius:999px;}
+    .mw-product .ov-tags .tag.g{background:var(--red-bg);color:var(--red);}
+    .mw-product .ov-tags .tag.r{background:var(--green-bg);color:var(--green);}
+
+    .mw-profit{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      margin-top:9px;padding:13px 14px;border-radius:14px;color:#fff;
+      background:linear-gradient(135deg,#c94732,#eb7b4c);
+      box-shadow:0 8px 20px rgba(201,71,50,.18);
+    }
+    .mw-profit.loss{
+      background:linear-gradient(135deg,#147a56,#28a473);
+      box-shadow:0 8px 20px rgba(20,122,86,.18);
+    }
+    .mw-profit small{display:block;font-size:10px;opacity:.84;}
+    .mw-profit b{
+      display:block;margin-top:3px;font-size:31px;line-height:1.1;
+      font-weight:750;font-variant-numeric:tabular-nums;
+    }
+    .mw-verdict{
+      flex:0 0 auto;padding:6px 10px;border-radius:999px;
+      background:rgba(255,255,255,.2);font-size:11px;font-weight:700;
+    }
+    .mw-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;}
+    .mw-metric{
+      min-width:0;min-height:58px;padding:8px 8px 7px;border:1px solid #e3e9f2;border-radius:10px;
+      background:#fff;color:#263349;font-size:17px;font-weight:750;line-height:1.25;
+      font-variant-numeric:tabular-nums;
+    }
+    .mw-metric::before{
+      content:attr(data-label);display:block;margin-bottom:5px;
+      color:#7b8799;font-size:9.5px;font-weight:600;white-space:nowrap;
+    }
+    .mw-metric.loss{color:var(--green);}
+    .mw-metric.best{background:#fff7f4;border-color:#f2d2c9;color:#c63f2f;}
+    .mw-edit-title{margin:13px 2px 7px;font-size:12px;font-weight:750;color:#263349;}
+    .mw-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+    .mw-field{
+      min-width:0;padding:8px 9px;border:1px solid #e1e7f0;border-radius:10px;background:#fff;
+    }
+    .mw-field > span{display:block;margin-bottom:3px;color:#7a8698;font-size:9.5px;font-weight:600;}
+    .mw-field input{
+      width:100%;height:30px;padding:0;border:0;outline:0;background:transparent;
+      color:#17243b;font:inherit;font-size:18px;line-height:30px;font-weight:750;
+      font-variant-numeric:tabular-nums;
+    }
+    .mw-field:focus-within{border-color:#e66f2f;box-shadow:0 0 0 3px rgba(230,111,47,.1);}
+    .mw-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px;}
+    .mw-secondary-item{
+      min-width:0;padding:8px 9px;border-radius:9px;background:#f5f7fb;
+      color:#354158;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;
+    }
+    .mw-secondary-item::before{
+      content:attr(data-label) "  ";color:#7b8799;font-size:10px;font-weight:600;
+    }
+    .mw-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;}
+    .mw-actions .mini{
+      display:block!important;width:100%!important;min-height:40px!important;margin:0!important;
+      padding:7px 5px!important;font-size:11.5px!important;border-radius:9px!important;background:#fff!important;
+    }
+    .mw-actions .mini.danger{color:var(--green);}
+
+    .m-campaign-cell.good{color:var(--red);font-weight:750;}
+    .m-campaign-cell.bad{color:var(--green);font-weight:750;}
+  }
+</style>
+</head>
+<body data-mobile-tab="overview">
+<div class="hdr">
+  <h1><span class="logo" aria-hidden="true">🧄</span>电商利润测算器<span class="pc-title"> · 多款对比</span><span class="mobile-title"> · 单款工作台</span></h1>
+  <p>最多 8 款并排比 · 单笔利润 / 毛利率 / 保本 ROI / 广告后利润<span class="pc-only"> · 数据存在本机浏览器</span></p>
+</div>
+
+<nav class="mobile-tabbar" aria-label="手机端页面切换">
+  <button class="active" type="button" data-mobile-tab="overview" aria-selected="true">对比</button>
+  <button type="button" data-mobile-tab="campaign" aria-selected="false">投放</button>
+  <button type="button" data-mobile-tab="fees" aria-selected="false">费用</button>
+</nav>
+
+<div class="wrap">
+  <section class="mobile-pane" id="mobileOverviewSection">
+  <div class="ov-head">
+    <div class="section-title" style="margin:14px 0 0 2px;">对比总览 · 款式横排，参数直接改</div>
+    <div class="sp"></div>
+    <button class="btn" id="addBtn" type="button">+ 加一款</button>
+    <button class="btn danger" id="resetAllBtn" type="button" title="所有款式 + 8 项费用都回到你上次填的数">全部恢复默认</button>
+    <button class="btn primary" id="copyBtn" type="button">复制对比结果</button>
+  </div>
+  <div id="rankLine" class="rank-line">—</div>
+  <div id="overview" class="cmp-block"></div>
+  </section>
+
+  <section class="mobile-pane" id="mobileCampaignSection">
+  <div class="ov-head" style="margin-top:22px;">
+    <div class="section-title" style="margin:0 0 0 2px;">投放实算 · 看广告后的真实利润</div>
+    <div class="sp"></div>
+    <span class="tag b">复用上方毛利率</span>
+  </div>
+  <div class="card-block campaign-card" id="campaignCard">
+    <div class="campaign-inputs">
+      <div class="field">
+        <label for="campaignSales">总销售额（元）</label>
+        <input id="campaignSales" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例如 10000">
+      </div>
+      <div class="field">
+        <label for="campaignSpendInput">广告花费（元）</label>
+        <input id="campaignSpendInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例如 2000" aria-label="广告花费，输入后自动计算实际 ROI">
+      </div>
+      <div class="field">
+        <label for="campaignRoiInput">实际 ROI</label>
+        <input id="campaignRoiInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="例如 5" aria-label="实际 ROI，输入后自动反算广告花费">
+      </div>
+    </div>
+    <div class="campaign-table-cap">各款投放结果 · 共用上方总销售额、广告花费和实际 ROI</div>
+    <div class="campaign-table-wrap">
+      <table class="campaign-table">
+        <thead>
+          <tr>
+            <th>款式</th>
+            <th>毛利率</th>
+            <th>投放前利润</th>
+            <th>保本 ROI</th>
+            <th>广告后利润</th>
+            <th>广告后利润率</th>
+            <th>投放判断</th>
+          </tr>
+        </thead>
+        <tbody id="campaignTableBody" aria-live="polite"></tbody>
+      </table>
+    </div>
+    <div class="campaign-mobile-list" id="campaignMobileList" aria-live="polite"></div>
+    <div class="campaign-hint" id="campaignHint">填写总销售额和广告花费，或直接填写实际 ROI。</div>
+    <div class="campaign-formula">口径：实际 ROI = 总销售额 ÷ 广告花费；广告花费 = 总销售额 ÷ 实际 ROI；广告后利润 = 总销售额 × 对应款式毛利率 − 广告花费。上方“毛利率”已经包含退款、平台扣点、售后、运费等成本，这里不重复扣。</div>
+  </div>
+  </section>
+
+  <section class="mobile-pane" id="mobileFeesSection">
+  <div class="ov-head" style="margin-top:22px;">
+    <div class="section-title" style="margin:0 0 0 2px;">通用成本与费用</div>
+    <div class="sp"></div>
+    <span class="tag b">所有款式共用</span>
+    <button class="btn" id="resetFeeBtn" type="button">恢复默认</button>
+  </div>
+  <div class="card-block">
+    <div id="feeCard">
+      <div class="fee-group">
+        <div class="fee-cap"><span class="dot ship"></span>发货就算<em>发一单付一次，退货照付；仅退款没发货就不付</em></div>
+        <div class="fee-grid five">
+          <div class="field"><label for="fee_ship">运费（元）</label><input id="fee_ship" data-fee="ship" type="number" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="fee_insurance">运费险（元）</label><input id="fee_insurance" data-fee="insurance" type="number" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="fee_pack">包装耗材（元）</label><input id="fee_pack" data-fee="pack" type="number" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="fee_loss">库存折旧率（%）</label><input id="fee_loss" data-fee="loss" type="number" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="fee_afterSale">售后处理（%）</label><input id="fee_afterSale" data-fee="afterSale" type="number" step="0.01" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="fee-group">
+        <div class="fee-cap"><span class="dot trade"></span>成交才算<em>只有成交那单扣，退了 / 没成交都不扣</em></div>
+        <div class="fee-grid three">
+          <div class="field"><label for="fee_commission">平台扣点（%）</label><input id="fee_commission" data-fee="commission" type="number" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="fee_invoice">发票（%）</label><input id="fee_invoice" data-fee="invoice" type="number" step="0.01" inputmode="decimal"></div>
+          <div class="field"><label for="fee_payfee">支付手续费（%）</label><input id="fee_payfee" data-fee="payfee" type="number" step="0.01" inputmode="decimal"></div>
+        </div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:10px;">要彻底回到出厂数字 → <button class="btn" type="button" id="factoryBtn" style="padding:2px 10px;font-size:12px;">恢复出厂初始值</button></div>
+  </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="copyModal">
+  <div class="modal-box">
+    <h3>复制对比结果</h3>
+    <textarea id="copyArea" readonly></textarea>
+    <div class="tip">框里已经全选，按 Ctrl+C（手机长按 → 复制）即可。</div>
+    <div class="acts">
+      <button class="btn primary" type="button" id="copyAgain">再复制一次</button>
+      <button class="btn" type="button" id="copyClose">关掉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY_FIELDS = ["factory","price","refundRate","refundOnly"];
+  var FEE_FIELDS = ["ship","insurance","pack","commission","invoice","payfee","loss","afterSale"];
+  var CARD_FIELDS = KEY_FIELDS.slice();   // 每款自己填的
+  var LABEL = {
+    factory:"出厂价（元）", price:"售价（元）", refundRate:"退款率（%）", refundOnly:"其中·仅退款（%）",
+    ship:"运费（元）", insurance:"运费险（元）", pack:"包装耗材（元）",
+    commission:"平台扣点（%）", invoice:"发票（%）", payfee:"支付手续费（%）",
+    loss:"库存折旧率（%）", afterSale:"售后处理（%）"
+  };
+  // 出厂初始值（2026-10-03 老板要求：出厂价 / 售价 / 退款率 / 仅退款 按款式分别给）
+  // 只在「这个浏览器从来没用过本页」时拿来填第一次；之后一切以「你上次填的数」为准（见 myKeyFor）
+  var FACTORY_CARDS = [
+    { factory:150, price:498, refundRate:45, refundOnly:15 },   // 款式A
+    { factory:150, price:598, refundRate:55, refundOnly:15 },   // 款式B
+    { factory:150, price:698, refundRate:65, refundOnly:15 }    // 款式C
+  ];
+  var FACTORY_KEY = { factory:150, price:498, refundRate:70, refundOnly:15 };   // 第 4 款及以后 / 兜底
+  function factoryKeyFor(i) { return FACTORY_CARDS[i] || FACTORY_KEY; }
+  var DEFAULT_FEES = {
+    ship:6, insurance:3, pack:2,
+    commission:2.5, invoice:1, payfee:0.6,
+    loss:3, afterSale:2
+  };
+  var LETTERS = "ABCDEFGH";
+  var MAX = 8;
+  var STORE_KEY = "ecomProfitMulti_v2";
+  var OLD_KEY = "ecomProfitMulti_v1";
+
+  var DEFAULT_CAMPAIGN = { productId: "", sales: 10000, mode: "spend", adSpend: "", actualRoi: "" };
+  var state = { products: [], fees: Object.assign({}, DEFAULT_FEES), campaign: Object.assign({}, DEFAULT_CAMPAIGN) };
+  var uid = 0;
+  var mobileActivePid = "";
+
+  // 「我上次填的数」= 打开本页那一刻每款 / 8 项费用的快照。
+  // 页面上所有「恢复默认」都是回到它（不是回到出厂数字）；输入本身另有实时落盘，下次打开原样显示。
+  var myDefault = {};      // 卡片 id -> {factory, price, refundRate, refundOnly}
+  var myFees = null;       // 打开那一刻的 8 项费用
+  function myKeyFor(p, i) { return myDefault[p.id] || factoryKeyFor(i); }
+  function snapProduct(p, i) {
+    var d = {}, f = factoryKeyFor(i);
+    KEY_FIELDS.forEach(function (k) {
+      var v = parseFloat(p[k]);
+      d[k] = isFinite(v) ? v : f[k];
+    });
+    myDefault[p.id] = d;
+  }
+
+  function newProduct(i) {
+    var p = { id: "p" + (Date.now().toString(36)) + (uid++), name: "款式" + LETTERS[i], note: "", link: "" };
+    var d = factoryKeyFor(i);
+    KEY_FIELDS.forEach(function (k) { p[k] = d[k]; });
+    return p;
+  }
+
+  function normFees(src) {
+    var f = {};
+    FEE_FIELDS.forEach(function (k) {
+      var v = parseFloat(src && src[k]);
+      f[k] = isFinite(v) ? v : DEFAULT_FEES[k];
+    });
+    return f;
+  }
+
+  function normProducts(arr) {
+    return arr.slice(0, MAX).map(function (p, i) {
+      var q = newProduct(i);
+      q.id = p.id || q.id;
+      q.name = typeof p.name === "string" && p.name ? p.name : q.name;
+      q.note = typeof p.note === "string" ? p.note : "";
+      q.link = typeof p.link === "string" ? p.link : "";
+      KEY_FIELDS.forEach(function (k) {
+        var v = parseFloat(p[k]);
+        q[k] = isFinite(v) ? v : factoryKeyFor(i)[k];
+      });
+      // 老数据（分开填的「退货率」）：退款率 = 退货率 + 仅退款率，自动合成一个总退款率
+      if (!isFinite(parseFloat(p.refundRate)) && isFinite(parseFloat(p.returnRate))) {
+        q.refundRate = num(p.returnRate) + num(p.refundOnly);
+      }
+      return q;
+    });
+  }
+
+  function normCampaign(src) {
+    var c = Object.assign({}, DEFAULT_CAMPAIGN);
+    if (!src || typeof src !== "object") return c;
+    c.productId = typeof src.productId === "string" ? src.productId : "";
+    c.mode = src.mode === "roi" ? "roi" : "spend";
+    var sales = parseFloat(src.sales);
+    var spend = parseFloat(src.adSpend);
+    var roi = parseFloat(src.actualRoi);
+    c.sales = isFinite(sales) ? Math.max(0, sales) : DEFAULT_CAMPAIGN.sales;
+    c.adSpend = isFinite(spend) && spend > 0 ? spend : "";
+    c.actualRoi = isFinite(roi) && roi > 0 ? roi : "";
+    return c;
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ fees: state.fees, products: state.products, campaign: state.campaign })); } catch (e) {}
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && Array.isArray(obj.products) && obj.products.length) {
+          return { fees: normFees(obj.fees), products: normProducts(obj.products), campaign: normCampaign(obj.campaign) };
+        }
+      }
+      // 老版本（费用写在各款里）自动搬家：费用取第一款的值
+      var old = localStorage.getItem(OLD_KEY);
+      if (old) {
+        var arr = JSON.parse(old);
+        if (Array.isArray(arr) && arr.length) {
+          return { fees: normFees(arr[0]), products: normProducts(arr), campaign: normCampaign(null), migrated: true };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function r2(v) { return Math.round((v + Number.EPSILON) * 100) / 100; }  // 一律按分四舍五入
+  function fmt(v) {
+    return v.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function money(v) { return (num(v) < 0 ? "-¥" : "¥") + fmt(Math.abs(num(v))); }
+  function pct(v, d) { return (v * 100).toFixed(d === undefined ? 1 : d) + "%"; }
+
+  function calc(p, fees) {
+    var f = num(p.factory), price = num(p.price);
+    // 比例全部先在「百分数」里算清楚再除 100，免得 0.7 − 0.15 这种浮点尾巴把某一分钱算飘
+    var oPct = Math.min(100, Math.max(0, num(p.refundOnly)));        // 仅退款率（占订单，基本发生在发货前）
+    var totalPctIn = Math.min(100, Math.max(0, num(p.refundRate)));  // 平台看到的那个「退款率」（含退货退款 + 仅退款）
+    var over = oPct > totalPctIn + 1e-9;                             // 仅退款比总退款率还大 → 兜底
+    var totalPct = Math.max(totalPctIn, oPct);                       // 总退款率（至少 ≥ 仅退款率）
+    var o = oPct / 100;
+    var total = totalPct / 100;
+    var r = Math.max(0, totalPct - oPct) / 100;                      // 退货率 = 总退款率 − 仅退款率（自动算，不单独填）
+    var s = Math.max(0, 100 - totalPct) / 100;                       // 成交率（真收到钱、货也不回来）
+    var shipped = Math.max(0, 100 - oPct) / 100;                     // 真正发出去的比例（仅退款那部分没发货）
+    var depRate = num(fees.loss) / 100;                          // 库存折旧率
+    var afterRate = num(fees.afterSale) / 100;                   // 售后处理
+    var tradeRate = (num(fees.commission) + num(fees.invoice) + num(fees.payfee)) / 100;
+
+    // 发货就算：发一单付一次，没发的（仅退款）不付
+    var perShip = r2(num(fees.ship) + num(fees.insurance) + num(fees.pack));  // 运费+运费险+包装耗材（每发一单）
+    var shipCost = r2(perShip * shipped);
+    var afterCost = r2(price * afterRate * shipped);                          // 售后处理（每发一单）
+    var depCost = r2(f * r * depRate);                                        // 退回来的那部分按出厂价折价
+    var shipSide = r2(shipCost + afterCost + depCost);
+
+    // 成交侧：只有成交的那单才扣
+    var tradeSide = r2(price * s * tradeRate);
+
+    var revenue = r2(price * s);   // 只有成交才收到钱
+    var goods = r2(f * s);         // 卖掉的货，出厂价全额
+    // 每行都按分取整，这里就是屏幕上那几行直接相减，拿计算器按也对得上
+    var net = r2(revenue - goods - depCost - shipCost - afterCost - tradeSide);
+    var gross = r2(price - f - perShip - price * afterRate - price * tradeRate); // 成交那单自己的毛利
+    var feeTotal = r2(shipSide + tradeSide);
+    return {
+      r: r, o: o, s: s, shipped: shipped, total: total, totalIn: totalPctIn / 100, over: over,
+      depRate: depRate, afterRate: afterRate, tradeRate: tradeRate,
+      revenue: revenue, goods: goods, depCost: depCost,
+      shipCost: shipCost, afterCost: afterCost, perShip: perShip, shipSide: shipSide, tradeSide: tradeSide,
+      feeTotal: feeTotal,
+      gross: gross,
+      net: net,
+      rate: price > 0 ? net / price : 0,
+      feeShare: price > 0 ? feeTotal / price : 0,
+      roi: net > 0 ? price / net : 0
+    };
+  }
+
+  function results() {
+    return state.products.map(function (p) {
+      var r = calc(p, state.fees);
+      r.p = p;
+      return r;
+    });
+  }
+
+  function ranked(rs) {
+    var sorted = rs.slice().sort(function (a, b) { return b.net - a.net; });
+    var rankOf = {};
+    sorted.forEach(function (r, i) { rankOf[r.p.id] = i + 1; });
+    return { sorted: sorted, rankOf: rankOf };
+  }
+
+  /* ---------- 对比总览：款式横排，每款独占一整行 ---------- */
+  var SHORT = { factory: "出厂价", price: "售价", refundRate: "退款率 %", refundOnly: "其中·仅退款 %" };
+  var OUT_LABEL = { net: "单笔利润", rate: "毛利率", roi: "保本 ROI", feeShare: "费用占比", r: "退货率", s: "成交率" };
+
+  function tableHTML(ps) {
+    var h = '<div class="cmp-wrap"><table class="cmp rows"><thead><tr>'
+      + '<th>款式</th>'
+      + '<th class="rescol g-start">单笔利润</th><th class="rescol">毛利率</th><th class="rescol">保本 ROI</th><th class="rescol">费用占比</th>'
+      + '<th class="g-start">出厂价</th><th>售价</th><th>退款率 %</th><th>其中·仅退款 %</th>'
+      + '<th class="g-start">退货率</th><th>成交率</th><th class="g-start">操作</th>'
+      + '</tr></thead><tbody>';
+    ps.forEach(function (p, i) {
+      h += '<tr class="product-row" data-pid="' + p.id + '">'
+        +   '<th class="col" data-pid="' + p.id + '">'
+        +     '<div class="product-head"><span class="drag-grip" draggable="true" data-drag-pid="' + p.id + '" role="button" tabindex="0" title="拖动调整顺序，投放实算会同步排序" aria-label="拖动款式排序">⋮⋮</span><span class="rk">' + (i + 1) + '</span><span class="nm" data-role="name" data-pid="' + p.id + '"></span><input class="product-note" data-note="note" data-pid="' + p.id + '" type="text" inputmode="text" enterkeyhint="done" maxlength="24" autocomplete="off" spellcheck="false" placeholder="备注" title="填写中文备注，会同步到投放实算" aria-label="款式备注"></div>'
+        +     '<div class="ov-tags" data-role="tags" data-pid="' + p.id + '"></div>'
+        +   '</th>'
+        +   outCell("net", p.id, "rescol g-start")
+        +   outCell("rate", p.id, "rescol")
+        +   outCell("roi", p.id, "rescol")
+        +   outCell("feeShare", p.id, "rescol")
+        +   inputCell("factory", p)
+        +   inputCell("price", p)
+        +   inputCell("refundRate", p)
+        +   inputCell("refundOnly", p)
+        +   outCell("r", p.id, "g-start")
+        +   outCell("s", p.id)
+        +   '<td class="ops g-start" data-pid="' + p.id + '">'
+        +     '<button class="mini" type="button" data-act="spread" data-pid="' + p.id + '" title="把这一款的价格四项套用到其他款">套用价格</button>'
+        +     '<button class="mini" type="button" data-act="resetone" data-pid="' + p.id + '" title="回到你上次填的数">恢复默认</button>'
+        +     '<button class="mini danger" type="button" data-act="del" data-pid="' + p.id + '">删除</button>'
+        +   '</td>'
+        + '</tr>';
+    });
+    h += '</tbody></table></div>';
+    return h;
+  }
+
+  function outCell(role, pid, extra) {
+    return '<td class="outcell' + (extra ? " " + extra : "") + '" data-role="' + role + '" data-pid="' + pid + '" data-label="' + esc(OUT_LABEL[role] || "") + '"></td>';
+  }
+
+  function inputCell(key, p) {
+    return '<td class="incell' + (key === "factory" ? " g-start" : "") + '" data-pid="' + p.id + '" data-label="' + esc(LABEL[key]) + '">'
+      +   '<input data-key="' + key + '" data-pid="' + p.id + '" type="number" step="0.01" inputmode="decimal" aria-label="'
+      +   esc(p.name) + ' ' + esc(LABEL[key]) + '">'
+      + '</td>';
+  }
+
+  function mobileResultCell(role, pid, extra) {
+    return '<div class="m-cell m-result' + (extra ? " " + extra : "") + '" data-role="' + role + '" data-pid="' + pid + '" data-label="' + esc(OUT_LABEL[role] || "") + '"></div>';
+  }
+
+  function mobileInputCell(key, p) {
+    return '<div class="m-cell m-input" data-pid="' + p.id + '" data-label="' + esc(LABEL[key]) + '">'
+      +   '<input data-key="' + key + '" data-pid="' + p.id + '" type="number" step="0.01" inputmode="decimal" aria-label="'
+      +   esc(p.name) + ' ' + esc(LABEL[key]) + '">'
+      + '</div>';
+  }
+
+  function mwInputCell(key, p) {
+    return '<label class="mw-field">'
+      +   '<span>' + esc(SHORT[key] || LABEL[key]) + '</span>'
+      +   '<input data-key="' + key + '" data-pid="' + p.id + '" type="number" step="0.01" inputmode="decimal" aria-label="'
+      +   esc(p.name) + ' ' + esc(LABEL[key]) + '">'
+      + '</label>';
+  }
+
+  function mobileCardsHTML(ps) {
+    var activePid = ps.some(function (p) { return p.id === mobileActivePid; })
+      ? mobileActivePid
+      : (ps[0] ? ps[0].id : "");
+    mobileActivePid = activePid;
+    var h = '<div class="mobile-compare mobile-workspace" data-active-pid="' + esc(activePid) + '">'
+      + '<div class="mw-tabs" role="tablist" aria-label="选择要计算的款式">';
+    ps.forEach(function (p, i) {
+      var active = p.id === activePid;
+      h += '<div class="mw-tab' + (active ? ' active' : '') + '" data-mobile-tab-pid="' + esc(p.id) + '">'
+        +   '<span class="drag-grip" draggable="true" data-drag-pid="' + esc(p.id) + '" role="button" tabindex="0" title="拖动调整顺序，投放实算会同步排序" aria-label="拖动款式排序">⋮⋮</span>'
+        +   '<button id="mwTab-' + esc(p.id) + '" type="button" role="tab" data-mobile-product="' + esc(p.id) + '" aria-controls="mwPanel-' + esc(p.id) + '" aria-selected="' + (active ? 'true' : 'false') + '">'
+        +     '<span class="mw-tab-rk">' + (i + 1) + '</span>' + esc(p.name)
+        +   '</button>'
+        + '</div>';
+    });
+    h += '</div><div class="mw-panels">';
+    ps.forEach(function (p, i) {
+      var active = p.id === activePid;
+      h += '<article id="mwPanel-' + esc(p.id) + '" class="mw-product product-row" data-pid="' + esc(p.id) + '" role="tabpanel" aria-labelledby="mwTab-' + esc(p.id) + '"' + (active ? '' : ' hidden') + '>'
+        +   '<div class="mw-product-head">'
+        +     '<div class="mw-headline"><span class="rk">' + (i + 1) + '</span><span class="mw-name" data-role="name" data-pid="' + esc(p.id) + '"></span></div>'
+        +     '<input class="product-note" data-note="note" data-pid="' + esc(p.id) + '" type="text" inputmode="text" enterkeyhint="done" maxlength="24" autocomplete="off" spellcheck="false" placeholder="备注（同步投放实算）" title="填写中文备注，会同步到投放实算" aria-label="款式备注">'
+        +   '</div>'
+        +   '<div class="ov-tags" data-role="tags" data-pid="' + esc(p.id) + '"></div>'
+        +   '<div class="mw-profit" data-mobile-profit>'
+        +     '<div><small>单笔利润 · 当前选款</small><b data-role="net" data-pid="' + esc(p.id) + '"></b></div>'
+        +     '<span class="mw-verdict" data-role="mobileVerdict" data-pid="' + esc(p.id) + '"></span>'
+        +   '</div>'
+        +   '<div class="mw-metrics">'
+        +     '<div class="mw-metric" data-role="rate" data-pid="' + esc(p.id) + '" data-label="毛利率"></div>'
+        +     '<div class="mw-metric" data-role="roi" data-pid="' + esc(p.id) + '" data-label="保本 ROI"></div>'
+        +     '<div class="mw-metric" data-role="feeShare" data-pid="' + esc(p.id) + '" data-label="费用占比"></div>'
+        +   '</div>'
+        +   '<div class="mw-edit-title">直接改数字，结果即时更新</div>'
+        +   '<div class="mw-input-grid">'
+        +     mwInputCell("factory", p)
+        +     mwInputCell("price", p)
+        +     mwInputCell("refundRate", p)
+        +     mwInputCell("refundOnly", p)
+        +   '</div>'
+        +   '<div class="mw-secondary">'
+        +     '<div class="mw-secondary-item" data-role="r" data-pid="' + esc(p.id) + '" data-label="退货率"></div>'
+        +     '<div class="mw-secondary-item" data-role="s" data-pid="' + esc(p.id) + '" data-label="成交率"></div>'
+        +   '</div>'
+        +   '<div class="mw-actions">'
+        +     '<button class="mini" type="button" data-act="spread" data-pid="' + esc(p.id) + '" title="把这一款的价格四项套用到其他款">套用价格</button>'
+        +     '<button class="mini" type="button" data-act="resetone" data-pid="' + esc(p.id) + '" title="回到你上次填的数">恢复默认</button>'
+        +     '<button class="mini danger" type="button" data-act="del" data-pid="' + esc(p.id) + '">删除</button>'
+        +   '</div>'
+        + '</article>';
+    });
+    return h + '</div></div>';
+  }
+
+  function setMobileActiveProduct(pid) {
+    if (!state.products.some(function (p) { return p.id === pid; })) {
+      pid = state.products[0] ? state.products[0].id : "";
+    }
+    mobileActivePid = pid;
+    var host = document.getElementById("overview");
+    var workspace = host && host.querySelector(".mobile-workspace");
+    if (!workspace) return;
+    workspace.setAttribute("data-active-pid", pid);
+    workspace.querySelectorAll(".mw-tab").forEach(function (tab) {
+      var active = tab.getAttribute("data-mobile-tab-pid") === pid;
+      tab.classList.toggle("active", active);
+      var button = tab.querySelector("[data-mobile-product]");
+      if (button) {
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      }
+    });
+    workspace.querySelectorAll(".mw-product").forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-pid") !== pid;
+    });
+  }
+
+  function renderCards() {
+    var host = document.getElementById("overview");
+    host.innerHTML = tableHTML(state.products) + mobileCardsHTML(state.products);
+    // 填入值
+    state.products.forEach(function (p) {
+      host.querySelectorAll('input[data-key][data-pid="' + p.id + '"]').forEach(function (el) {
+        var k = el.getAttribute("data-key");
+        el.value = p[k] === null || p[k] === undefined ? "" : p[k];
+      });
+      host.querySelectorAll('input[data-note][data-pid="' + p.id + '"]').forEach(function (noteInput) {
+        noteInput.value = p.note || "";
+        noteInput.title = p.note || "填写中文备注，会同步到投放实算";
+      });
+    });
+    setMobileActiveProduct(mobileActivePid);
+    renderFees();
+    renderCampaignControls();
+    document.getElementById("addBtn").disabled = state.products.length >= MAX;
+    refresh();
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- 通用费用（所有款式共用） ---------- */
+  function renderFees() {
+    var host = document.getElementById("feeCard");
+    if (!host) return;
+    host.querySelectorAll("[data-fee]").forEach(function (el) {
+      var k = el.getAttribute("data-fee");
+      el.value = state.fees[k] === null || state.fees[k] === undefined ? "" : state.fees[k];
+    });
+  }
+
+  /* ---------- 投放实算 ---------- */
+  function campaignInputText(v) {
+    return v === "" || v === null || v === undefined ? "" : String(v);
+  }
+
+  function campaignNumberText(v, digits) {
+    if (v === "" || v === null || v === undefined) return "";
+    var n = parseFloat(v);
+    if (!isFinite(n) || n <= 0) return "";
+    var scale = Math.pow(10, digits || 4);
+    return String(Math.round((n + Number.EPSILON) * scale) / scale);
+  }
+
+  function campaignBase() {
+    var sales = Math.max(0, num(state.campaign.sales));
+    var roiInput = Math.max(0, num(state.campaign.actualRoi));
+    var adSpendInput = Math.max(0, num(state.campaign.adSpend));
+    var adSpend = state.campaign.mode === "roi"
+      ? (sales > 0 && roiInput > 0 ? sales / roiInput : 0)
+      : adSpendInput;
+    var actualRoi = state.campaign.mode === "roi"
+      ? roiInput
+      : (sales > 0 && adSpend > 0 ? sales / adSpend : 0);
+    return {
+      sales: sales,
+      adSpend: adSpend,
+      actualRoi: actualRoi,
+      hasAd: state.campaign.mode === "roi" ? roiInput > 0 : adSpendInput > 0
+    };
+  }
+
+  function syncCampaignInputs(base) {
+    var spend = document.getElementById("campaignSpendInput");
+    var roi = document.getElementById("campaignRoiInput");
+    if (!spend || !roi) return;
+    var spendValue = state.campaign.mode === "spend"
+      ? campaignNumberText(state.campaign.adSpend, 2)
+      : campaignNumberText(base.adSpend, 2);
+    var roiValue = state.campaign.mode === "roi"
+      ? campaignNumberText(state.campaign.actualRoi, 4)
+      : campaignNumberText(base.actualRoi, 4);
+    if (document.activeElement !== spend) spend.value = spendValue;
+    if (document.activeElement !== roi) roi.value = roiValue;
+  }
+
+  function renderCampaignControls() {
+    var sales = document.getElementById("campaignSales");
+    if (sales) sales.value = campaignInputText(state.campaign.sales);
+    refreshCampaign();
+  }
+
+  function campaignRows(base) {
+    return results().map(function (r) {
+      var preAdProfit = r2(base.sales * r.rate);
+      var afterAdProfit = r2(preAdProfit - base.adSpend);
+      var afterAdMargin = base.sales > 0 ? afterAdProfit / base.sales : 0;
+      var breakEvenRoi = r.roi > 0 ? r.roi : null;
+      var verdict = { text: "待填广告", cls: "b" };
+      if (base.sales <= 0) {
+        verdict = { text: "先填销售额", cls: "b" };
+      } else if (!base.hasAd) {
+        verdict = { text: "待填广告", cls: "b" };
+      } else if (r.rate <= 0) {
+        verdict = { text: "负毛利", cls: "r" };
+      } else if (breakEvenRoi) {
+        var diff = base.actualRoi - breakEvenRoi;
+        if (Math.abs(diff) < 0.005) verdict = { text: "保本", cls: "o" };
+        else if (diff > 0) verdict = { text: "可投", cls: "g" };
+        else verdict = { text: "亏本", cls: "r" };
+      }
+      return {
+        p: r.p, r: r, preAdProfit: preAdProfit, afterAdProfit: afterAdProfit,
+        afterAdMargin: afterAdMargin, breakEvenRoi: breakEvenRoi, verdict: verdict
+      };
+    });
+  }
+
+  function renderCampaignTable(rows) {
+    var body = document.getElementById("campaignTableBody");
+    var mobile = document.getElementById("campaignMobileList");
+    if (!body) return;
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="7" class="campaign-empty">暂无款式</td></tr>';
+      if (mobile) mobile.innerHTML = '<div class="m-campaign-empty">暂无款式</div>';
+      return;
+    }
+    var desktopHTML = rows.map(function (x) {
+      var note = x.p.note ? '<span class="pnote" title="' + esc(x.p.note) + '">' + esc(x.p.note) + '</span>' : "";
+      return '<tr data-pid="' + esc(x.p.id) + '">'
+        + '<td data-label="款式"><span class="pname">' + esc(x.p.name) + '</span>' + note + '</td>'
+        + '<td data-label="毛利率">' + pct(x.r.rate) + '</td>'
+        + '<td data-label="投放前利润">' + money(x.preAdProfit) + '</td>'
+        + '<td data-label="保本 ROI">' + (x.breakEvenRoi ? x.breakEvenRoi.toFixed(2) : "—") + '</td>'
+        + '<td data-label="广告后利润" class="' + (x.afterAdProfit < 0 ? "bad" : (x.afterAdProfit > 0 ? "good" : "")) + '">' + money(x.afterAdProfit) + '</td>'
+        + '<td data-label="广告后利润率" class="' + (x.afterAdMargin < 0 ? "bad" : (x.afterAdMargin > 0 ? "good" : "")) + '">' + pct(x.afterAdMargin) + '</td>'
+        + '<td data-label="投放判断"><span class="tag ' + x.verdict.cls + '">' + x.verdict.text + '</span></td>'
+        + '</tr>';
+    }).join("");
+    var mobileHTML = rows.map(function (x) {
+      var note = x.p.note ? '<span class="pnote" title="' + esc(x.p.note) + '">' + esc(x.p.note) + '</span>' : "";
+      var profitClass = x.afterAdProfit < 0 ? "bad" : (x.afterAdProfit > 0 ? "good" : "");
+      var marginClass = x.afterAdMargin < 0 ? "bad" : (x.afterAdMargin > 0 ? "good" : "");
+      return '<article class="m-campaign-card" data-pid="' + esc(x.p.id) + '">'
+        + '<div class="m-campaign-head"><span class="pname">' + esc(x.p.name) + '</span>' + note + '</div>'
+        + '<div class="m-campaign-grid">'
+        +   '<div class="m-campaign-cell" data-label="毛利率">' + pct(x.r.rate) + '</div>'
+        +   '<div class="m-campaign-cell" data-label="投放前利润">' + money(x.preAdProfit) + '</div>'
+        +   '<div class="m-campaign-cell" data-label="保本 ROI">' + (x.breakEvenRoi ? x.breakEvenRoi.toFixed(2) : "—") + '</div>'
+        +   '<div class="m-campaign-cell ' + profitClass + '" data-label="广告后利润">' + money(x.afterAdProfit) + '</div>'
+        +   '<div class="m-campaign-cell ' + marginClass + '" data-label="广告后利润率">' + pct(x.afterAdMargin) + '</div>'
+        +   '<div class="m-campaign-cell m-campaign-verdict" data-label="投放判断"><span class="tag ' + x.verdict.cls + '">' + x.verdict.text + '</span></div>'
+        + '</div>'
+        + '</article>';
+    }).join("");
+    body.innerHTML = desktopHTML;
+    if (mobile) mobile.innerHTML = mobileHTML;
+  }
+
+  function refreshCampaign() {
+    var hint = document.getElementById("campaignHint");
+    var base = campaignBase();
+    var rows = campaignRows(base);
+    if (!hint) return;
+    syncCampaignInputs(base);
+    renderCampaignTable(rows);
+    hint.className = "campaign-hint";
+    if (base.sales <= 0) {
+      hint.textContent = "先填写总销售额，才能按每款毛利率计算投放后的真实利润。";
+      return;
+    }
+    if (!base.hasAd) {
+      hint.classList.add("warn");
+      hint.textContent = state.campaign.mode === "roi"
+        ? "填写实际 ROI 后，会自动反算广告花费和广告后利润。"
+        : "填写广告花费后，会自动计算实际 ROI，并按每款毛利率分别算出广告后利润。";
+      return;
+    }
+    var goodCount = rows.filter(function (x) { return x.afterAdProfit >= 0; }).length;
+    var lossCount = rows.length - goodCount;
+    var rateText = base.actualRoi ? base.actualRoi.toFixed(2) : "—";
+    if (lossCount === 0) {
+      hint.classList.add("good");
+      hint.innerHTML = "✓ 实际 ROI <b>" + rateText + "</b>，当前 " + rows.length + " 款投放后都盈利。";
+    } else if (goodCount > 0) {
+      hint.classList.add("warn");
+      hint.innerHTML = "实际 ROI <b>" + rateText + "</b>，" + goodCount + " 款盈利，" + lossCount + " 款亏本；看下方每款保本 ROI。";
+    } else {
+      hint.classList.add("bad");
+      hint.innerHTML = "⚠ 实际 ROI <b>" + rateText + "</b>，当前 " + rows.length + " 款投放后都亏本；请对照下方保本 ROI 调整投放。";
+    }
+  }
+
+  /* ---------- 刷新数值：只改数字/标签，不重建输入框（免得打字掉焦点） ---------- */
+  function refresh() {
+    var rs = results();
+    if (!rs.length) return;
+    var rk = ranked(rs);
+    var maxNet = Math.max.apply(null, rs.map(function (r) { return r.net; }));
+    var minNet = Math.min.apply(null, rs.map(function (r) { return r.net; }));
+    var bestRate = Math.max.apply(null, rs.map(function (r) { return r.rate; }));
+    var pos = rs.filter(function (r) { return r.net > 0; });
+    var bestRoi = pos.length ? Math.min.apply(null, pos.map(function (r) { return r.roi; })) : null;
+    var allSame = (maxNet - minNet) < 0.005;
+    var host = document.getElementById("overview");
+    rs.forEach(function (r, rowIndex) {
+      var pid = r.p.id;
+      var isTop = !allSame && r.net === maxNet;
+      var tags = [];
+      if (isTop) tags.push('<span class="tag g">单笔利润最高</span>');
+      if (!allSame && r.rate === bestRate) tags.push('<span class="tag b">毛利率最高</span>');
+      if (!allSame && bestRoi !== null && r.net > 0 && r.roi === bestRoi) tags.push('<span class="tag o">保本 ROI 最低</span>');
+      if (r.net < 0) tags.push('<span class="tag r">单笔亏本</span>');
+      if (r.over) tags.push('<span class="tag r">仅退款 &gt; 退款率</span>');
+      host.querySelectorAll('.product-row[data-pid="' + pid + '"]').forEach(function (row) {
+        if (isTop) row.classList.add("top"); else row.classList.remove("top");
+        if (r.net < 0) row.classList.add("loss"); else row.classList.remove("loss");
+        var badge = row.querySelector(".rk");
+        if (badge) badge.textContent = rowIndex + 1;
+        var nm = row.querySelector('[data-role="name"]');
+        if (nm) { nm.textContent = r.p.name; nm.title = r.p.name; }
+        var tg = row.querySelector('[data-role="tags"]');
+        if (tg) tg.innerHTML = tags.join("");
+        host.querySelectorAll('.mw-tab[data-mobile-tab-pid="' + pid + '"]').forEach(function (tab) {
+          tab.classList.toggle("is-top", isTop);
+          tab.classList.toggle("is-loss", r.net < 0);
+        });
+        var mobileProduct = host.querySelector('.mw-product[data-pid="' + pid + '"]');
+        var profitCard = mobileProduct && mobileProduct.querySelector("[data-mobile-profit]");
+        if (profitCard) profitCard.classList.toggle("loss", r.net < 0);
+        var verdict = mobileProduct && mobileProduct.querySelector('[data-role="mobileVerdict"][data-pid="' + pid + '"]');
+        if (verdict) {
+          verdict.textContent = r.net > 0 ? "赚钱" : (r.net < 0 ? "亏本" : "持平");
+          verdict.classList.toggle("loss", r.net < 0);
+        }
+        var th = row.querySelector("th.col");
+        if (th) {
+          if (isTop) th.classList.add("top"); else th.classList.remove("top");
+          if (r.net < 0) th.classList.add("loss"); else th.classList.remove("loss");
+        }
+      });
+      var isBestRate = !allSame && r.rate === bestRate;
+      var isBestRoi = !allSame && bestRoi !== null && r.net > 0 && r.roi === bestRoi;
+      setOut(host, pid, "net", "¥" + fmt(r.net), r.net < 0, isTop);
+      setOut(host, pid, "rate", pct(r.rate), r.rate < 0, isBestRate);
+      setOut(host, pid, "roi", r.roi ? r.roi.toFixed(2) : "—", false, isBestRoi);
+      setOut(host, pid, "feeShare", pct(r.feeShare), false, false);
+      setOut(host, pid, "r", pct(r.r, 0), false, false);
+      setOut(host, pid, "s", pct(r.s, 0), false, false);
+      host.querySelectorAll('button[data-act="del"][data-pid="' + pid + '"]').forEach(function (del) {
+        del.disabled = state.products.length <= 2;
+      });
+    });
+    renderRankLine(rs, rk, allSame);
+    refreshCampaign();
+  }
+
+  function setOut(host, pid, role, text, loss, best) {
+    host.querySelectorAll('[data-role="' + role + '"][data-pid="' + pid + '"]').forEach(function (td) {
+      td.textContent = text;
+      if (loss) td.classList.add("loss"); else td.classList.remove("loss");
+      if (best) td.classList.add("best"); else td.classList.remove("best");
+    });
+  }
+
+  function renderRankLine(rs, rk, allSame) {
+    var line;
+    if (allSame) {
+      line = '当前 ' + rs.length + ' 款参数相同，结果也就一样 —— 把哪一款的出厂价 / 售价 / 退款率 改掉，这里立刻出现差异。';
+    } else {
+      var top = rk.sorted[0];
+      line = '<b>最赚：' + esc(top.p.name) + '</b>（单笔利润 ¥' + fmt(top.net) + '，毛利率 ' + pct(top.rate) + '，保本 ROI ' + (top.roi ? top.roi.toFixed(2) : "—") + '）';
+      var losers = rk.sorted.filter(function (r) { return r.net < 0; });
+      if (losers.length) {
+        line += '<br><span class="warn">⚠ 亏本 ' + losers.length + ' 款：'
+          + losers.map(function (r) { return esc(r.p.name) + '（¥' + fmt(r.net) + '）'; }).join("、")
+          + '，单品不赚就别投流。</span>';
+      }
+    }
+    document.getElementById("rankLine").innerHTML = line;
+  }
+
+  /* ---------- 交互 ---------- */
+  var saveTimer = null;
+  function saveSoon() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 400);
+  }
+  // 关页面/切到后台时立刻落盘，免得改完马上关掉丢数据
+  window.addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") save();
+  });
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 1900);
+  }
+
+  var dragPid = "";
+  var touchDrag = null;
+
+  function clearDropMarks() {
+    document.querySelectorAll("#overview .drop-before, #overview .drop-after").forEach(function (row) {
+      row.classList.remove("drop-before", "drop-after");
+    });
+  }
+
+  function markDropTarget(row, after) {
+    clearDropMarks();
+    if (!row) return;
+    var targetPid = row.getAttribute("data-pid") || row.getAttribute("data-mobile-tab-pid");
+    if (targetPid === dragPid) return;
+    row.classList.add(after ? "drop-after" : "drop-before");
+  }
+
+  function dragTargetFor(node) {
+    if (!node || !node.closest) return null;
+    return node.closest(".mw-tab[data-mobile-tab-pid]") || node.closest("#overview .product-row");
+  }
+
+  function dragTargetPid(row) {
+    return row ? (row.getAttribute("data-pid") || row.getAttribute("data-mobile-tab-pid") || "") : "";
+  }
+
+  function isDropAfter(row, x, y) {
+    var rect = row.getBoundingClientRect();
+    return row.classList.contains("mw-tab")
+      ? x > rect.left + rect.width / 2
+      : y > rect.top + rect.height / 2;
+  }
+
+  function reorderProduct(fromPid, toPid, after, focusAfter) {
+    if (!fromPid || !toPid || fromPid === toPid) return false;
+    var fromIndex = state.products.map(function (p) { return p.id; }).indexOf(fromPid);
+    var toIndex = state.products.map(function (p) { return p.id; }).indexOf(toPid);
+    if (fromIndex < 0 || toIndex < 0) return false;
+    var moved = state.products.splice(fromIndex, 1)[0];
+    toIndex = state.products.map(function (p) { return p.id; }).indexOf(toPid);
+    state.products.splice(toIndex + (after ? 1 : 0), 0, moved);
+    save();
+    renderCards();
+    if (focusAfter) {
+      var grip = document.querySelector('#overview .drag-grip[data-drag-pid="' + moved.id + '"]');
+      if (grip) grip.focus();
+    }
+    toast("顺序已调整，投放实算已同步");
+    return true;
+  }
+
+  function endDrag() {
+    dragPid = "";
+    touchDrag = null;
+    clearDropMarks();
+    document.querySelectorAll("#overview .product-row.dragging, #overview .mw-tab.dragging").forEach(function (row) {
+      row.classList.remove("dragging");
+    });
+  }
+
+  var overviewEl = document.getElementById("overview");
+  overviewEl.addEventListener("dragstart", function (e) {
+    var grip = e.target.closest(".drag-grip");
+    if (!grip) return;
+    dragPid = grip.getAttribute("data-drag-pid");
+    if (!dragPid) return;
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", dragPid);
+    var row = grip.closest(".mw-tab[data-mobile-tab-pid], #overview .product-row");
+    if (row) row.classList.add("dragging");
+  });
+
+  overviewEl.addEventListener("dragover", function (e) {
+    if (!dragPid) return;
+    var row = dragTargetFor(e.target);
+    if (!row) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+    markDropTarget(row, isDropAfter(row, e.clientX, e.clientY));
+  });
+
+  overviewEl.addEventListener("drop", function (e) {
+    if (!dragPid) return;
+    var row = dragTargetFor(e.target);
+    if (!row) return;
+    e.preventDefault();
+    var fromPid = dragPid;
+    var toPid = dragTargetPid(row);
+    var after = isDropAfter(row, e.clientX, e.clientY);
+    endDrag();
+    reorderProduct(fromPid, toPid, after);
+  });
+
+  overviewEl.addEventListener("dragend", endDrag);
+
+  overviewEl.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse") return;
+    var grip = e.target.closest(".drag-grip");
+    if (!grip) return;
+    e.preventDefault();
+    dragPid = grip.getAttribute("data-drag-pid");
+    var row = grip.closest(".mw-tab[data-mobile-tab-pid], #overview .product-row");
+    if (!dragPid || !row) return;
+    touchDrag = { pointerId: e.pointerId, grip: grip, row: row, toPid: "", after: false };
+    row.classList.add("dragging");
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  document.addEventListener("pointermove", function (e) {
+    if (!touchDrag || e.pointerId !== touchDrag.pointerId) return;
+    e.preventDefault();
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    var row = dragTargetFor(hit);
+    if (!row) {
+      clearDropMarks();
+      touchDrag.toPid = "";
+      return;
+    }
+    touchDrag.after = isDropAfter(row, e.clientX, e.clientY);
+    touchDrag.toPid = dragTargetPid(row);
+    markDropTarget(row, touchDrag.after);
+  }, { passive: false });
+
+  function finishTouchDrag(commit) {
+    if (!touchDrag) return;
+    var drag = touchDrag;
+    var fromPid = dragPid;
+    try { drag.grip.releasePointerCapture(drag.pointerId); } catch (err) {}
+    endDrag();
+    if (commit && drag.toPid) reorderProduct(fromPid, drag.toPid, drag.after);
+  }
+
+  document.addEventListener("pointerup", function (e) {
+    if (!touchDrag || e.pointerId !== touchDrag.pointerId) return;
+    e.preventDefault();
+    finishTouchDrag(true);
+  }, { passive: false });
+
+  document.addEventListener("pointercancel", function (e) {
+    if (!touchDrag || e.pointerId !== touchDrag.pointerId) return;
+    finishTouchDrag(false);
+  });
+
+  overviewEl.addEventListener("keydown", function (e) {
+    var grip = e.target.closest(".drag-grip");
+    if (!grip || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    var pid = grip.getAttribute("data-drag-pid");
+    var i = state.products.map(function (p) { return p.id; }).indexOf(pid);
+    var next = i + (e.key === "ArrowUp" ? -1 : 1);
+    if (i < 0 || next < 0 || next >= state.products.length) return;
+    var moved = state.products.splice(i, 1)[0];
+    state.products.splice(next, 0, moved);
+    save();
+    renderCards();
+    var nextGrip = document.querySelector('#overview .drag-grip[data-drag-pid="' + pid + '"]');
+    if (nextGrip) nextGrip.focus();
+    toast("顺序已调整，投放实算已同步");
+  });
+
+  document.getElementById("overview").addEventListener("input", function (e) {
+    var el = e.target;
+    if (!el || !el.hasAttribute) return;
+    if (el.hasAttribute("data-note")) {
+      var noted = byId(el.getAttribute("data-pid"));
+      if (!noted) return;
+      noted.note = el.value;
+      saveSoon();
+      refresh();
+      return;
+    }
+    if (!el.hasAttribute("data-key")) return;
+    var p = byId(el.getAttribute("data-pid"));
+    if (!p) return;
+    var k = el.getAttribute("data-key");
+    p[k] = (el.type === "number") ? (el.value === "" ? "" : num(el.value)) : el.value;
+    saveSoon();
+    refresh();
+  });
+
+  document.getElementById("overview").addEventListener("focusout", function (e) {
+    var el = e.target;
+    if (!el || !el.hasAttribute || !el.hasAttribute("data-note")) return;
+    var p = byId(el.getAttribute("data-pid"));
+    if (!p) return;
+    var note = el.value.trim();
+    p.note = note;
+    el.value = note;
+    el.title = note || "填写中文备注，会同步到投放实算";
+    save();
+    refresh();
+  });
+
+  document.getElementById("feeCard").addEventListener("input", function (e) {
+    var el = e.target;
+    if (!el || !el.hasAttribute || !el.hasAttribute("data-fee")) return;
+    var k = el.getAttribute("data-fee");
+    state.fees[k] = el.value === "" ? "" : num(el.value);
+    saveSoon();
+    refresh();
+  });
+
+  document.getElementById("campaignSales").addEventListener("input", function (e) {
+    state.campaign.sales = e.target.value === "" ? "" : Math.max(0, num(e.target.value));
+    saveSoon();
+    refreshCampaign();
+  });
+
+  document.getElementById("campaignSpendInput").addEventListener("focus", function () {
+    if (state.campaign.mode === "spend") return;
+    state.campaign.adSpend = this.value === "" ? "" : Math.max(0, num(this.value));
+    state.campaign.mode = "spend";
+    saveSoon();
+    refreshCampaign();
+  });
+
+  document.getElementById("campaignRoiInput").addEventListener("focus", function () {
+    if (state.campaign.mode === "roi") return;
+    state.campaign.actualRoi = this.value === "" ? "" : Math.max(0, num(this.value));
+    state.campaign.mode = "roi";
+    saveSoon();
+    refreshCampaign();
+  });
+
+  document.getElementById("campaignSpendInput").addEventListener("input", function (e) {
+    state.campaign.mode = "spend";
+    state.campaign.adSpend = e.target.value === "" ? "" : Math.max(0, num(e.target.value));
+    saveSoon();
+    refreshCampaign();
+  });
+
+  document.getElementById("campaignRoiInput").addEventListener("input", function (e) {
+    state.campaign.mode = "roi";
+    state.campaign.actualRoi = e.target.value === "" ? "" : Math.max(0, num(e.target.value));
+    saveSoon();
+    refreshCampaign();
+  });
+
+  document.getElementById("resetFeeBtn").addEventListener("click", function () {
+    var d = myFees || DEFAULT_FEES;
+    if (!confirm("「通用成本与费用」8 项回到你上次填的数？\n运费 " + d.ship + " / 运费险 " + d.insurance + " / 包装耗材 " + d.pack
+      + " / 库存折旧 " + d.loss + "% / 售后处理 " + d.afterSale + "% / 平台扣点 " + d.commission + "% / 发票 " + d.invoice + "% / 支付手续费 " + d.payfee + "%"
+      + "\n（所有款式共用，一起变）")) return;
+    state.fees = Object.assign({}, d);
+    renderFees();
+    save();
+    refresh();
+    toast("通用费用已回到你上次填的数");
+  });
+
+  document.getElementById("overview").addEventListener("click", function (e) {
+    var productSwitch = e.target.closest("[data-mobile-product]");
+    if (productSwitch) {
+      setMobileActiveProduct(productSwitch.getAttribute("data-mobile-product"));
+      return;
+    }
+    var btn = e.target.closest("[data-act]");
+    if (!btn) return;
+    var p = byId(btn.getAttribute("data-pid"));
+    if (!p) return;
+    var act = btn.getAttribute("data-act");
+
+    if (act === "del") {
+      if (state.products.length <= 2) return;
+      if (!confirm("删除「" + p.name + "」这款？")) return;
+      if (mobileActivePid === p.id) mobileActivePid = "";
+      state.products = state.products.filter(function (x) { return x.id !== p.id; });
+      save(); renderCards(); toast("已删除「" + p.name + "」");
+      return;
+    }
+    if (act === "resetone") {
+      var di = state.products.map(function (x) { return x.id; }).indexOf(p.id);
+      var dk = myKeyFor(p, di < 0 ? 0 : di);
+      KEY_FIELDS.forEach(function (k) { p[k] = dk[k]; });
+      document.querySelectorAll('#overview input[data-key][data-pid="' + p.id + '"]').forEach(function (el) {
+        var k = el.getAttribute("data-key");
+        if (KEY_FIELDS.indexOf(k) >= 0) el.value = p[k];
+      });
+      save(); refresh(); toast("「" + p.name + "」回到你上次填的数（出厂价 " + dk.factory + " / 售价 " + dk.price + " / 退款率 " + dk.refundRate + "% / 仅退款 " + dk.refundOnly + "%）");
+      return;
+    }
+    if (act === "spread") {
+      if (!confirm("把「" + p.name + "」的价格四项（出厂价 / 售价 / 退款率 / 其中仅退款）覆盖到其他 " + (state.products.length - 1) + " 款？（费用是所有款式共用的，不用套）")) return;
+      state.products.forEach(function (q) {
+        if (q.id === p.id) return;
+        KEY_FIELDS.forEach(function (k) { q[k] = p[k]; });
+      });
+      save(); renderCards(); toast("参数已套用到其他款");
+    }
+  });
+
+  document.getElementById("addBtn").addEventListener("click", function () {
+    if (state.products.length >= MAX) return;
+    var idx = state.products.length;
+    var p = newProduct(idx);
+    var last = state.products[state.products.length - 1];
+    if (last) KEY_FIELDS.forEach(function (k) { p[k] = last[k]; });
+    snapProduct(p, idx);
+    state.products.push(p);
+    mobileActivePid = p.id;
+    save(); renderCards();
+    var cells = document.querySelectorAll('#overview [data-pid="' + p.id + '"]');
+    var th = document.querySelector('#overview th.col[data-pid="' + p.id + '"]');
+    if (th) th.closest("tr").scrollIntoView({ block: "nearest", inline: "nearest" });
+    var mobilePanel = document.querySelector('#overview .mw-product[data-pid="' + p.id + '"]');
+    if (mobilePanel) mobilePanel.scrollIntoView({ block: "nearest", inline: "nearest" });
+    cells.forEach(function (c) {
+      c.style.transition = "box-shadow .25s";
+      c.style.boxShadow = "inset 0 0 0 2px rgba(47,84,235,.30)";
+    });
+    setTimeout(function () { cells.forEach(function (c) { c.style.boxShadow = ""; }); }, 1100);
+  });
+
+  document.getElementById("resetAllBtn").addEventListener("click", function () {
+    var desc = state.products.map(function (p, i) {
+      var d = myKeyFor(p, i);
+      return p.name + " 售价 " + d.price + " / 退款率 " + d.refundRate + "%";
+    }).join("，");
+    if (!confirm("所有款式 + 「通用成本与费用」8 项都回到你上次填的数（" + desc + "）？\n本次会话里改的会丢掉。")) return;
+    state.products.forEach(function (p, i) {
+      var d = myKeyFor(p, i);
+      KEY_FIELDS.forEach(function (k) { p[k] = d[k]; });
+    });
+    state.fees = Object.assign({}, myFees || DEFAULT_FEES);
+    save(); renderCards(); toast("已全部回到你上次填的数");
+  });
+
+  var factoryBtn = document.getElementById("factoryBtn");
+  if (factoryBtn) factoryBtn.addEventListener("click", function () {
+    if (!confirm("整页回到最初的出厂初始值？\n款式A 498 / 款式B 598 / 款式C 698（出厂价都 150、仅退款都 15%），第 4 款起 498 / 70%；8 项费用也回最初值。\n你填的数字会被清掉。")) return;
+    state.products.forEach(function (p, i) {
+      var d = factoryKeyFor(i);
+      KEY_FIELDS.forEach(function (k) { p[k] = d[k]; });
+      snapProduct(p, i);
+    });
+    state.fees = Object.assign({}, DEFAULT_FEES);
+    myFees = Object.assign({}, state.fees);
+    save(); renderCards(); toast("已回到出厂初始值");
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function () {
+    var rs = ranked(results()).sorted;
+    var lines = ["电商利润测算器 · " + rs.length + " 款对比", "—————————————"];
+    rs.forEach(function (r, i) {
+      lines.push((i + 1) + ". " + r.p.name
+        + (r.p.note ? "｜备注 " + r.p.note : "")
+        + "｜单笔利润 ¥" + fmt(r.net)
+        + "｜毛利率 " + pct(r.rate)
+        + "｜保本ROI " + (r.roi ? r.roi.toFixed(2) : "—")
+        + "｜退款 " + pct(r.total, 0) + "（退货 " + pct(r.r, 0) + " + 仅退款 " + pct(r.o, 0) + "）·成交 " + pct(r.s, 0)
+        + "｜费用占比 " + pct(r.feeShare)
+        + (r.p.link ? "\n   链接：" + r.p.link : ""));
+    });
+    var top = rs[0];
+    lines.push("—————————————");
+    lines.push("结论：最赚 " + top.p.name + "（单笔利润 ¥" + fmt(top.net) + "）");
+    var base = campaignBase();
+    if (base.sales > 0) {
+      lines.push("—————————————");
+      lines.push("投放实算");
+      lines.push("总销售额 " + money(base.sales)
+        + "｜广告花费 " + money(base.adSpend)
+        + "｜实际ROI " + (base.actualRoi ? base.actualRoi.toFixed(2) : "—"));
+      campaignRows(base).forEach(function (x) {
+        lines.push(x.p.name + (x.p.note ? "（" + x.p.note + "）" : "")
+          + "｜毛利率 " + pct(x.r.rate)
+          + "｜投放前利润 " + money(x.preAdProfit)
+          + "｜保本ROI " + (x.breakEvenRoi ? x.breakEvenRoi.toFixed(2) : "—")
+          + "｜广告后利润 " + money(x.afterAdProfit)
+          + "｜广告后利润率 " + pct(x.afterAdMargin)
+          + "｜" + x.verdict.text);
+      });
+    }
+    var text = lines.join("\n");
+    copyText(text, function (ok) {
+      if (ok) { toast("已复制，可直接粘贴到微信/文档"); return; }
+      var area = document.getElementById("copyArea");
+      area.value = text;
+      document.getElementById("copyModal").classList.add("on");
+      setTimeout(function () { area.focus(); area.select(); }, 30);
+    });
+  });
+
+  document.getElementById("copyClose").addEventListener("click", function () {
+    document.getElementById("copyModal").classList.remove("on");
+  });
+  document.getElementById("copyAgain").addEventListener("click", function () {
+    var area = document.getElementById("copyArea");
+    area.focus(); area.select();
+    if (fallbackCopy(area.value)) toast("已复制");
+  });
+
+  function copyText(text, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(fallbackCopy(text)); });
+    } else { cb(fallbackCopy(text)); }
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  var mobileTabButtons = document.querySelectorAll(".mobile-tabbar [data-mobile-tab]");
+  mobileTabButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var tab = btn.getAttribute("data-mobile-tab");
+      if (!tab) return;
+      document.body.setAttribute("data-mobile-tab", tab);
+      mobileTabButtons.forEach(function (item) {
+        var active = item === btn;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    });
+  });
+
+  function byId(id) {
+    for (var i = 0; i < state.products.length; i++) if (state.products[i].id === id) return state.products[i];
+    return null;
+  }
+
+  // 点空白处收起键盘（手机）
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.tagName !== "INPUT" && !t.closest("label") && document.activeElement && document.activeElement.tagName === "INPUT") {
+      document.activeElement.blur();
+    }
+  });
+
+  var loaded = load();
+  if (loaded) {
+    state.fees = loaded.fees;
+    state.products = loaded.products;
+    state.campaign = loaded.campaign;
+    state.products.forEach(function (p, i) { snapProduct(p, i); });
+    myFees = Object.assign({}, state.fees);
+    renderCards();
+    if (loaded.migrated) toast("已升级：8 项费用改为所有款式共用（暂取原第一款的值）");
+  } else {
+    state.products = [newProduct(0), newProduct(1), newProduct(2)];
+    state.products.forEach(function (p, i) { snapProduct(p, i); });
+    myFees = Object.assign({}, state.fees);
+    renderCards();
+    save();
+  }
+})();
+</script>
+</body>
+</html>
