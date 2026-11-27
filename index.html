@@ -97,9 +97,36 @@
       width: 7px; height: 7px; border-radius: 50%; background: #10b981;
       box-shadow: 0 0 0 4px rgba(16, 185, 129, .12);
     }
+    .live-dot.stale {
+      background: #f59e0b;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, .14);
+    }
+    .live-dot.error {
+      background: #ef4444;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, .13);
+    }
     .icon-btn {
-      width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 11px;
-      background: rgba(255,255,255,.86); color: #42526b; font-size: 18px;
+      min-width: 82px; min-height: 44px; padding: 0 13px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid #d8e2f1; border-radius: 12px;
+      background: #fff; color: #31527f; font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 4px 14px rgba(34, 51, 84, .07);
+      transition: background .16s ease, border-color .16s ease, color .16s ease;
+    }
+    .icon-btn .refresh-icon {
+      width: 16px; height: 16px; flex: none;
+    }
+    .icon-btn.loading {
+      border-color: #b9ccff; background: #f4f7ff; color: #2458d3;
+    }
+    .icon-btn.loading .refresh-icon {
+      animation: refresh-spin .72s linear infinite;
+    }
+    .icon-btn:disabled {
+      cursor: progress; opacity: 1;
+    }
+    @keyframes refresh-spin {
+      to { transform: rotate(360deg); }
     }
     .search {
       position: relative;
@@ -512,12 +539,18 @@
       <div class="hero-row">
         <div>
           <h1>销售排行</h1>
-          <div class="hero-sub" id="updated">正在加载数据…</div>
+          <div class="hero-sub" id="updated" aria-live="polite">正在加载数据…</div>
         </div>
         <div class="hero-actions">
-          <span class="live-dot" title="数据快照"></span>
+          <span class="live-dot stale" id="liveDot" title="当前是快照"></span>
           <a class="site-link" href="./profit/index.html">利润测算器</a>
-          <button class="icon-btn" id="refresh" title="刷新">⟳</button>
+          <button class="icon-btn" id="refresh" type="button" title="刷新库存数据" aria-label="刷新库存数据">
+            <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span id="refreshText">刷新</span>
+          </button>
         </div>
       </div>
       <div class="search">
@@ -662,6 +695,15 @@
       const iRate = cols.findIndex((name) => String(name).includes('退货率'));
       const unsafe = new Set((sr && sr.norestock || []).map(String));
       const alias = (sr && sr.alias) || {};
+      const codeAlias = (sr && sr.code_alias) || {};
+      const searchAliasesByCode = {};
+      Object.keys(codeAlias).forEach((aliasCode) => {
+        const key = String(aliasCode || '').trim();
+        const mainCode = String(codeAlias[aliasCode] || '').trim();
+        if (!key || !mainCode || key === mainCode) return;
+        if (!searchAliasesByCode[mainCode]) searchAliasesByCode[mainCode] = [];
+        searchAliasesByCode[mainCode].push(key.toLowerCase());
+      });
       const pics = (sr && sr.pics) || {};
       const chart = (sr && sr.chart) || {};
       const rows = Array.isArray(sr && sr.rows) ? sr.rows : [];
@@ -673,16 +715,18 @@
         const code = String(row[iCode] ?? '').trim();
         const display = unsafe.has(code) && alias[code] ? String(alias[code]) : code;
         const productName = String(alias[code] || display || code);
+        const stock = num(row[iStock]);
         const soldOutNoRestock = [code, display, productName]
           .some(name => String(name || '').includes('卖完不补货'));
-        // 商品名称含「未备货」的款直接从手机榜过滤（例：古穆奇 20283-未备货）。
+        // 【2026-11-19·老板定稿】商品名称含「未备货」的款一律从手机榜过滤，不看库存多少。
         const junkNorestock = JUNK_NORESTOCK.has(code) || JUNK_NORESTOCK.has(String(alias[code] || ''));
-        if (junkNorestock || [code, display, alias[code]].some(name => String(name || '').includes('未备货'))) {
+        const namedNorestock = junkNorestock ||
+          [code, display, alias[code]].some(name => String(name || '').includes('未备货'));
+        if (namedNorestock) {
           hiddenNamedNorestock += 1;
           return;
         }
         const s30 = num(row[i30]);
-        const stock = num(row[iStock]);
         const rate = row[iRate] == null || row[iRate] === '' ? null : num(row[iRate]);
         const cost = iRate >= 0 ? num(row[iRate + 1]) : 0;
         const created = iRate >= 0 ? row[iRate + 2] : '';
@@ -694,6 +738,7 @@
           code,
           display,
           productName,
+          searchAliases: searchAliasesByCode[code] || [],
           soldOutNoRestock,
           pic: pics[code] || pics[display] || '',
           s30,
@@ -774,7 +819,8 @@
       filteredItems = allItems.filter((item) => {
         if (!searching) return matchesFilter(item);
         return item.code.toLowerCase().includes(query) ||
-          item.display.toLowerCase().includes(query);
+          item.display.toLowerCase().includes(query) ||
+          item.searchAliases.some((alias) => alias.includes(query));
       });
       const sortBySuggestedPlan = !searching &&
         (currentFilter === 'warn' || currentFilter === 'need');
@@ -845,6 +891,28 @@
 
     function serviceUrl(path) {
       return apiBase ? apiBase + path : path;
+    }
+
+    function setRefreshState(state = 'idle') {
+      const button = $('refresh');
+      const text = $('refreshText');
+      const loading = state === 'loading';
+      button.classList.toggle('loading', loading);
+      button.disabled = loading;
+      button.setAttribute('aria-busy', loading ? 'true' : 'false');
+      if (text) text.textContent = loading ? '刷新中' : '刷新';
+      button.title = loading ? '正在刷新库存，请稍候' : '刷新库存数据';
+      button.setAttribute('aria-label', button.title);
+    }
+
+    function setConnectionState(state = 'live') {
+      const dot = $('liveDot');
+      if (!dot) return;
+      dot.classList.toggle('stale', state === 'snapshot');
+      dot.classList.toggle('error', state === 'error');
+      dot.title = state === 'error'
+        ? '连接失败，点“刷新”重试'
+        : (state === 'snapshot' ? '当前是快照，点“刷新”更新' : '实时数据已连接');
     }
 
     async function fetchWithTimeout(url, options = {}, timeout = 8000) {
@@ -2214,9 +2282,13 @@
       const restock = data.details.restock || {};
       const today = sr.today || {};
       const source = data.__dashboardSource || (STATIC_SNAPSHOT ? 'snapshot' : 'local');
-      lastDashboardStatus = (source === 'live' ? '实时 ' : (source === 'local' ? '库存 ' : '快照 ')) + (restock.updated || '—') +
+      lastDashboardStatus = (source === 'snapshot' ? '快照 ' : '实时 ') + (restock.updated || '—') +
         ' · 今日 ¥' + fmtInt(today.amount) + ' / ' + fmtInt(today.orders) + ' 单';
       $('updated').textContent = lastDashboardStatus;
+      $('updated').title = source === 'live'
+        ? '云端实时数据'
+        : (source === 'local' ? '本机实时数据' : '公网快照，点“刷新”尝试更新');
+      setConnectionState(source === 'snapshot' ? 'snapshot' : 'live');
       const signature = [
         source,
         data.updated_at || '',
@@ -2285,55 +2357,63 @@
         if (manual) showToast('库存已更新', 1100);
       } catch (error) {
         $('updated').textContent = '后台库存更新失败：' + error.message;
+        setConnectionState('error');
         if (manual) showToast('库存更新失败：' + error.message);
       } finally {
         inventorySyncing = false;
-        $('refresh').disabled = false;
+        setRefreshState('idle');
       }
     }
 
     async function syncInventory(manual = false) {
       if (STATIC_SNAPSHOT) {
-        if (!syncEnabled || manual) await resolveSyncBase(true);
-        if (syncEnabled) {
-          if (manual) showToast('正在读取后台最新数据', 900);
-          await loadData(manual);
-        } else {
-          showToast('实时通道暂时不可用，当前显示最新快照', 2400);
+        if (manual) {
+          setRefreshState('loading');
+          $('updated').textContent = '正在连接实时库存…';
         }
-        return;
+        if (!syncEnabled || manual) await resolveSyncBase(true);
+        if (!syncEnabled) {
+          setRefreshState('idle');
+          setConnectionState('snapshot');
+          $('updated').textContent = lastDashboardStatus
+            ? '刷新失败，当前仍是快照 · ' + lastDashboardStatus
+            : '刷新失败：实时通道暂时不可用';
+          if (manual) showToast('实时通道暂时不可用，当前仍显示快照', 2600);
+          return;
+        }
       }
       if (inventorySyncing) {
         if (manual) showToast('后台正在更新，完成后会自动刷新', 900);
         return;
       }
       inventorySyncing = true;
-      $('refresh').disabled = true;
+      setRefreshState('loading');
       const before = latestDashboard && latestDashboard.details && latestDashboard.details.restock || {};
       const beforeAttempt = num(before.inventory_attempt_seq);
       const beforeInventory = num(before.inventory_seq);
       if (manual) {
-        $('updated').textContent = '刷新已提交，后台更新中';
-        showToast('刷新已提交，完成自动更新', 900);
-        setTimeout(() => {
-          if (inventorySyncing && $('updated').textContent === '刷新已提交，后台更新中') {
-            $('updated').textContent = lastDashboardStatus;
-          }
-        }, 900);
+        $('updated').textContent = '正在刷新库存，完成后自动更新…';
+        showToast('已开始刷新库存，请稍候', 1200);
       }
       let started = false;
       try {
-        const response = await fetch(serviceUrl(REFRESH_API), { method: 'POST', cache: 'no-store' });
+        const response = await fetch(serviceUrl(REFRESH_API), {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const result = await response.json();
         if (result && result.success === false) throw new Error(result.msg || '无法开始同步');
         started = true;
       } catch (error) {
         inventorySyncing = false;
+        setRefreshState('idle');
+        setConnectionState('error');
         $('updated').textContent = '库存同步失败：' + error.message;
         if (manual) showToast('库存同步失败：' + error.message);
       } finally {
-        $('refresh').disabled = false;
         $('cards').classList.remove('loading');
       }
       if (started) void finishInventorySync(beforeAttempt, beforeInventory, manual);
@@ -2342,7 +2422,7 @@
     async function loadData(manual = false, reconnect = false) {
       if (loading || inventorySyncing) return;
       loading = true;
-      $('refresh').disabled = true;
+      if (manual) setRefreshState('loading');
       $('updated').textContent = manual ? '正在刷新…' : $('updated').textContent;
       try {
         if (reconnect && STATIC_SNAPSHOT && !syncEnabled) {
@@ -2363,12 +2443,13 @@
         }
       } catch (error) {
         $('updated').textContent = '读取失败：' + error.message;
+        setConnectionState('error');
         if (!allItems.length) {
           $('cards').innerHTML = '<div class="empty"><div class="big">⚠️</div>暂时读不到销售排行数据<br><small>请确认 8123 售后数据服务正在运行</small></div>';
         }
       } finally {
         loading = false;
-        $('refresh').disabled = false;
+        if (!inventorySyncing) setRefreshState('idle');
         $('cards').classList.remove('loading');
       }
     }
