@@ -266,15 +266,6 @@
     }
     .more strong { color: var(--blue); font-size: 11px; }
     .more b { color: var(--ink); font-size: 11.5px; }
-    .load-more-wrap { padding: 2px 12px 0; }
-    .load-more-wrap[hidden] { display: none; }
-    .load-more {
-      width: 100%; min-height: 44px; padding: 10px 14px;
-      border: 1px solid #d9e3f4; border-radius: 14px;
-      background: #fff; color: var(--blue); font-weight: 800;
-      box-shadow: 0 5px 18px rgba(34, 51, 84, .05);
-    }
-    .load-more small { margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 650; }
     .to-top {
       position: fixed; right: max(14px, calc((100vw - var(--phone-width)) / 2 + 14px));
       bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px)); z-index: 50;
@@ -571,9 +562,6 @@
       <span id="sortNote">按桌面版销售排行顺序</span>
     </div>
     <section class="cards" id="cards"></section>
-    <div class="load-more-wrap" id="loadMoreWrap" hidden>
-      <button class="load-more" id="loadMore" type="button">再显示 20 款</button>
-    </div>
   </main>
   <button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
 
@@ -606,7 +594,6 @@
     const API_BASE_KEY = 'zs_sr_api_base_v1';
     const ORDER_TTL_MS = 30 * 86400000;
     const ORDER_AUTO_CLEAR_PERCENT = 90;
-    const PAGE_SIZE = 20;
     const AUTO_REFRESH_MS = STATIC_SNAPSHOT ? 5 * 60 * 1000 : 60 * 1000;
     const DAYS_RED = 10, DAYS_ORANGE = 18, DAYS_YELLOW = 30, MIN_STOCK = 10;
 
@@ -622,8 +609,6 @@
     let refreshClockPhase = '';
     let refreshClockTimer = null;
     let lastDashboardStatus = '正在连接实时数据…';
-    let visibleLimit = PAGE_SIZE;
-    let lastFilterKey = '';
     let lastRenderSignature = '';
     let defaultSortNote = '按桌面版销售排行顺序';
     const planOverrides = Object.create(null);
@@ -814,11 +799,6 @@
       const searching = Boolean(query);
       if (searching && currentFilter !== 'all') selectFilter('all');
       $('clear').style.display = query ? 'block' : 'none';
-      const filterKey = currentFilter + '\n' + query;
-      if (filterKey !== lastFilterKey) {
-        visibleLimit = PAGE_SIZE;
-        lastFilterKey = filterKey;
-      }
       filteredItems = allItems.filter((item) => {
         if (!searching) return matchesFilter(item);
         return item.code.toLowerCase().includes(query) ||
@@ -846,20 +826,13 @@
       box.classList.toggle('loading', loading);
       if (!filteredItems.length) {
         $('visibleCount').textContent = '0';
-        $('loadMoreWrap').hidden = true;
         box.innerHTML = loading
           ? '<div class="empty"><div class="big">⏳</div>正在加载销售排行…</div>'
           : '<div class="empty"><div class="big">🔍</div>没有符合条件的款式</div>';
         return;
       }
-      const visibleItems = filteredItems.slice(0, visibleLimit);
-      const remaining = Math.max(0, filteredItems.length - visibleItems.length);
+      const visibleItems = filteredItems;
       $('visibleCount').textContent = visibleItems.length;
-      $('loadMoreWrap').hidden = remaining === 0;
-      if (remaining > 0) {
-        $('loadMore').innerHTML = '再显示 ' + Math.min(PAGE_SIZE, remaining) + ' 款' +
-          '<small>还剩 ' + remaining + ' 款</small>';
-      }
       box.innerHTML = visibleItems.map((item) => {
         const warnTag = item.warn.level
           ? '<span class="tag ' + esc(item.warn.level) + '">' + esc(item.warn.text) + '</span>'
@@ -2541,10 +2514,6 @@
       if (event.key === 'Escape' && $('sheetWrap').classList.contains('open')) closeDetail();
     });
     $('refresh').addEventListener('click', () => syncInventory(true));
-    $('loadMore').addEventListener('click', () => {
-      visibleLimit += PAGE_SIZE;
-      renderCards();
-    });
     window.addEventListener('pageshow', () => {
       $('q').value = '';
       selectFilter('all');
