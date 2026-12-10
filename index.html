@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta name="robots" content="noindex,nofollow,noarchive">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#f4f6fb">
@@ -13,7 +12,6 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261115-2" sizes="180x180">
   <link rel="manifest" href="./site.webmanifest?v=20261115-2">
   <title>销售排行 · 手机版</title>
-  <script>window.__SHIPSTATIC_STATIC__ = true;</script>
   <script>
     (() => {
       // 【2026-11-14·老板要求】手机端锁定 100%，禁用双指缩放和双击放大。
@@ -512,13 +510,6 @@
       opacity: 0; pointer-events: none; transition: .18s ease;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
-    .site-link {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 34px; padding: 0 11px; border-radius: 999px;
-      background: rgba(255,255,255,.16); color: inherit;
-      font-size: 12px; font-weight: 700; text-decoration: none;
-      border: 1px solid rgba(255,255,255,.24); white-space: nowrap;
-    }
     @media (min-width: 560px) {
       .hero { padding-left: 16px; padding-right: 16px; }
     }
@@ -530,11 +521,10 @@
       <div class="hero-row">
         <div>
           <h1>销售排行</h1>
-          <div class="hero-sub" id="updated" aria-live="polite">正在加载数据…</div>
+          <div class="hero-sub" id="updated" aria-live="polite">正在连接实时数据…</div>
         </div>
         <div class="hero-actions">
-          <span class="live-dot stale" id="liveDot" title="当前是快照"></span>
-          <a class="site-link" href="./profit/index.html">利润测算器</a>
+          <span class="live-dot" id="liveDot" title="正在连接实时数据"></span>
           <button class="icon-btn" id="refresh" type="button" title="刷新库存数据" aria-label="刷新库存数据">
             <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" fill="none" stroke="currentColor"
@@ -573,7 +563,7 @@
   <script>
     // 2026-11-14 手机同 WiFi 访问：走 8790 的同源代理（8123 只绑本机，手机直连不到；同源也省掉跨域）
     const STATIC_SNAPSHOT = window.__SHIPSTATIC_STATIC__ === true;
-    const API = './dashboard.json';
+    const API = '/svc8123/api/dashboard';
     const LIVE_DASHBOARD_API = '/svc8123/api/sales-rank-mobile';
     const REFRESH_API = '/svc8123/api/restock/refresh';
     // 库存快照超过 5 分钟就自动同步；自动同步每 10 分钟最多触发一次，避免频繁拉快麦触发限流。
@@ -1744,12 +1734,14 @@
       const pending = unarrivedBySizeOf(item);
       const targetPlans = targetPlansOf(item, pending);
       const total = chart.sizes.reduce((sum, size) => sum + num(size.n), 0);
+      const sumRet60 = chart.sizes.reduce((sum, size) => sum + num(size.ret60), 0);
       const sumStock = chart.sizes.reduce((sum, size) => sum + num(size.stock), 0);
       const sumPlan = chart.sizes.reduce((sum, size) =>
         sum + planOf(item.code, String(size.s), targetBasePlan(item, size, targetPlans, pending)), 0);
       const overrides = planOverridesOf(item.code);
       const rows = chart.sizes.map((size) => {
         const stock = num(size.stock);
+        const ret60 = num(size.ret60);
         const suggested = targetBasePlan(item, size, targetPlans, pending);
         const plan = planOf(item.code, String(size.s), suggested);
         const changed = Object.prototype.hasOwnProperty.call(overrides, String(size.s));
@@ -1758,6 +1750,7 @@
         return '<tr data-size="' + esc(size.s) + '" data-stock="' + stock + '">' +
           '<td>' + esc(size.s) + '</td>' +
           '<td>' + fmtInt(size.n) + '</td>' +
+          '<td>' + fmtInt(ret60) + '</td>' +
           '<td>' + pct + '</td>' +
           '<td class="' + stockClass + '">' + fmtInt(stock) + '</td>' +
           '<td class="plan-cell"><input class="plan-input' + (changed ? ' changed' : '') + '"' +
@@ -1769,9 +1762,9 @@
       }).join('');
       const win = num(chart.win) === 60 ? '近60天' : '近30天';
       return '<div class="size-table-wrap"><table class="size-table">' +
-        '<thead><tr><th>尺码</th><th>' + win + '</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
+        '<thead><tr><th>尺码</th><th>' + win + '</th><th>近60天退货</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
-        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
+        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>' + fmtInt(sumRet60) + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
       '</table></div>' +
       (Object.keys(overrides).length ? '<button type="button" class="plan-reset" id="resetPlans">' +
         (targetPlans ? '恢复目标分配' : '恢复系统建议补单') + '</button>' : '');
