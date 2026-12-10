@@ -1752,15 +1752,18 @@
       const rows = chart.sizes.map((size) => {
         const stock = num(size.stock);
         const ret60 = num(size.ret60);
+        const nVal = num(size.n);
+        const retRate = nVal > 0 ? Math.min(100, ret60 / nVal * 100).toFixed(1) + '%' : '—';
         const suggested = targetBasePlan(item, size, targetPlans, pending);
         const plan = planOf(item.code, String(size.s), suggested);
         const changed = Object.prototype.hasOwnProperty.call(overrides, String(size.s));
         const stockClass = stock < 0 ? 'stock-zero' : (stock === 0 ? 'stock-zero' : (stock <= 3 ? 'stock-low' : ''));
-        const pct = total ? (num(size.n) / total * 100).toFixed(1) + '%' : '—';
+        const pct = total ? (nVal / total * 100).toFixed(1) + '%' : '—';
         return '<tr data-size="' + esc(size.s) + '" data-stock="' + stock + '">' +
           '<td>' + esc(size.s) + '</td>' +
           '<td>' + fmtInt(size.n) + '</td>' +
           '<td>' + fmtInt(ret60) + '</td>' +
+          '<td>' + retRate + '</td>' +
           '<td>' + pct + '</td>' +
           '<td class="' + stockClass + '">' + fmtInt(stock) + '</td>' +
           '<td class="plan-cell"><input class="plan-input' + (changed ? ' changed' : '') + '"' +
@@ -1771,10 +1774,11 @@
         '</tr>';
       }).join('');
       const win = num(chart.win) === 60 ? '近60天' : '近30天';
+      const sumRetRate = total > 0 ? Math.min(100, sumRet60 / total * 100).toFixed(1) + '%' : '—';
       return '<div class="size-table-wrap"><table class="size-table">' +
-        '<thead><tr><th>尺码</th><th>' + win + '</th><th>近60天退货</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
+        '<thead><tr><th>尺码</th><th>' + win + '</th><th>近60天退货</th><th>退货率</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
-        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>' + fmtInt(sumRet60) + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
+        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>' + fmtInt(sumRet60) + '</td><td>' + sumRetRate + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
       '</table></div>' +
       (Object.keys(overrides).length ? '<button type="button" class="plan-reset" id="resetPlans">' +
         (targetPlans ? '恢复目标分配' : '恢复系统建议补单') + '</button>' : '');
@@ -1805,6 +1809,7 @@
         '</div>' +
         '<div class="stat-grid">' +
           '<div class="stat"><div class="stat-l">近30天发货</div><div class="stat-v">' + fmtInt(item.s30) + ' 双</div></div>' +
+          '<div class="stat"><div class="stat-l">近30天退货</div><div class="stat-v">' + fmtInt(num(item.chart && item.chart.ret30)) + ' 双</div></div>' +
           '<div class="stat"><div class="stat-l">仓库库存</div><div class="stat-v">' + fmtInt(item.stock) + ' 双</div></div>' +
           '<div class="stat"><div class="stat-l">退货率</div><div class="stat-v" title="统计约5~60天前付款的成熟订单；分子＝真实退款成功（onlineStatus=7）＋已申请退货且包裹已在寄回途中的件数；仅待买家退货、换货、维修、补发不算退货">' + (item.rate == null ? '—' : item.rate.toFixed(1) + '%') + '</div></div>' +
           '<div class="stat"><div class="stat-l">成本</div><div class="stat-v">' + fmtMoney(item.cost) + '</div></div>' +
