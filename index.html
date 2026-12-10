@@ -1744,16 +1744,16 @@
       const pending = unarrivedBySizeOf(item);
       const targetPlans = targetPlansOf(item, pending);
       const total = chart.sizes.reduce((sum, size) => sum + num(size.n), 0);
-      const sumRet60 = chart.sizes.reduce((sum, size) => sum + num(size.ret60), 0);
+      const sumRet30 = chart.sizes.reduce((sum, size) => sum + num(size.ret30), 0);
       const sumStock = chart.sizes.reduce((sum, size) => sum + num(size.stock), 0);
       const sumPlan = chart.sizes.reduce((sum, size) =>
         sum + planOf(item.code, String(size.s), targetBasePlan(item, size, targetPlans, pending)), 0);
       const overrides = planOverridesOf(item.code);
       const rows = chart.sizes.map((size) => {
         const stock = num(size.stock);
-        const ret60 = num(size.ret60);
+        const ret30 = num(size.ret30);
         const nVal = num(size.n);
-        const retRate = nVal > 0 ? Math.min(100, ret60 / nVal * 100).toFixed(1) + '%' : '—';
+        const retRate = nVal > 0 ? Math.min(100, ret30 / nVal * 100).toFixed(1) + '%' : '—';
         const suggested = targetBasePlan(item, size, targetPlans, pending);
         const plan = planOf(item.code, String(size.s), suggested);
         const changed = Object.prototype.hasOwnProperty.call(overrides, String(size.s));
@@ -1762,7 +1762,7 @@
         return '<tr data-size="' + esc(size.s) + '" data-stock="' + stock + '">' +
           '<td>' + esc(size.s) + '</td>' +
           '<td>' + fmtInt(size.n) + '</td>' +
-          '<td>' + fmtInt(ret60) + '</td>' +
+          '<td>' + fmtInt(ret30) + '</td>' +
           '<td>' + retRate + '</td>' +
           '<td>' + pct + '</td>' +
           '<td class="' + stockClass + '">' + fmtInt(stock) + '</td>' +
@@ -1773,12 +1773,11 @@
           '<td class="after" data-after="' + esc(size.s) + '">' + fmtInt(stock + plan) + '</td>' +
         '</tr>';
       }).join('');
-      const win = num(chart.win) === 60 ? '近60天' : '近30天';
-      const sumRetRate = total > 0 ? Math.min(100, sumRet60 / total * 100).toFixed(1) + '%' : '—';
+      const sumRetRate = total > 0 ? Math.min(100, sumRet30 / total * 100).toFixed(1) + '%' : '—';
       return '<div class="size-table-wrap"><table class="size-table">' +
-        '<thead><tr><th>尺码</th><th>' + win + '</th><th>近60天退货</th><th>退货率</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
+        '<thead><tr><th>尺码</th><th>近30天</th><th>近30天退货</th><th>退货率</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
-        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>' + fmtInt(sumRet60) + '</td><td>' + sumRetRate + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
+        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>' + fmtInt(sumRet30) + '</td><td>' + sumRetRate + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
       '</table></div>' +
       (Object.keys(overrides).length ? '<button type="button" class="plan-reset" id="resetPlans">' +
         (targetPlans ? '恢复目标分配' : '恢复系统建议补单') + '</button>' : '');
@@ -1817,7 +1816,7 @@
           '<div class="stat"><div class="stat-l">创建日期</div><div class="stat-v" style="font-size:12px">' + esc(fmtDate(item.created)) + '</div></div>' +
         '</div>' +
         '<section class="section">' +
-          '<div class="section-h"><h2>尺码分布</h2><span title="最低20双；近30天发货少于30双的慢销款按2/4/5/5/4/2保底比例；快销款按近60天尺码结构平滑，单码计划最多占订单40%">售 = 发货 · 存 = 74号仓 · 补 = 点数字微调 · 补后 = 存+补</span></div>' +
+          '<div class="section-h"><h2>尺码分布</h2><span title="最低20双；近30天发货少于30双的慢销款按2/4/5/5/4/2保底比例；快销款按近30天尺码结构平滑，单码计划最多占订单40%">售 = 发货 · 存 = 74号仓 · 补 = 点数字微调 · 补后 = 存+补</span></div>' +
           '<div class="target-box">' +
             '<label for="stockTarget">目标备货</label>' +
             '<input class="target-input" id="stockTarget" type="text" inputmode="numeric" pattern="[0-9]*"' +
