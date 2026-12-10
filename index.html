@@ -1744,12 +1744,14 @@
       const pending = unarrivedBySizeOf(item);
       const targetPlans = targetPlansOf(item, pending);
       const total = chart.sizes.reduce((sum, size) => sum + num(size.n), 0);
+      const sumRet60 = chart.sizes.reduce((sum, size) => sum + num(size.ret60), 0);
       const sumStock = chart.sizes.reduce((sum, size) => sum + num(size.stock), 0);
       const sumPlan = chart.sizes.reduce((sum, size) =>
         sum + planOf(item.code, String(size.s), targetBasePlan(item, size, targetPlans, pending)), 0);
       const overrides = planOverridesOf(item.code);
       const rows = chart.sizes.map((size) => {
         const stock = num(size.stock);
+        const ret60 = num(size.ret60);
         const suggested = targetBasePlan(item, size, targetPlans, pending);
         const plan = planOf(item.code, String(size.s), suggested);
         const changed = Object.prototype.hasOwnProperty.call(overrides, String(size.s));
@@ -1758,6 +1760,7 @@
         return '<tr data-size="' + esc(size.s) + '" data-stock="' + stock + '">' +
           '<td>' + esc(size.s) + '</td>' +
           '<td>' + fmtInt(size.n) + '</td>' +
+          '<td>' + fmtInt(ret60) + '</td>' +
           '<td>' + pct + '</td>' +
           '<td class="' + stockClass + '">' + fmtInt(stock) + '</td>' +
           '<td class="plan-cell"><input class="plan-input' + (changed ? ' changed' : '') + '"' +
@@ -1769,9 +1772,9 @@
       }).join('');
       const win = num(chart.win) === 60 ? '近60天' : '近30天';
       return '<div class="size-table-wrap"><table class="size-table">' +
-        '<thead><tr><th>尺码</th><th>' + win + '</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
+        '<thead><tr><th>尺码</th><th>' + win + '</th><th>近60天退货</th><th>占比</th><th>库存</th><th>补单</th><th>补后库存</th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
-        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
+        '<tfoot><tr><td>合计</td><td>' + fmtInt(total) + '</td><td>' + fmtInt(sumRet60) + '</td><td>100%</td><td>' + fmtInt(sumStock) + '</td><td class="plan" id="planTotal">' + fmtInt(sumPlan) + '</td><td class="after" id="afterTotal">' + fmtInt(sumStock + sumPlan) + '</td></tr></tfoot>' +
       '</table></div>' +
       (Object.keys(overrides).length ? '<button type="button" class="plan-reset" id="resetPlans">' +
         (targetPlans ? '恢复目标分配' : '恢复系统建议补单') + '</button>' : '');
