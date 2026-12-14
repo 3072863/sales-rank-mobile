@@ -1635,14 +1635,14 @@
       '38': 3, '39': 4, '40': 6, '41': 6, '42': 5, '43': 3, '44': 2,
     };
 
-    // 目标量先按销量占比（只卖 0~1 个码时按标准备货比例）分到各码，再扣该码实际库存和尚未到货的上次下单量。
+    // 目标量先按销量占比（只卖 0~3 个码时按标准备货比例）分到各码，再扣该码实际库存和尚未到货的上次下单量。
     function targetPlansOf(item, pending = unarrivedBySizeOf(item)) {
       const target = Math.max(0, Math.round(num(stockTargets[item.code])));
       const sizes = item.chart && Array.isArray(item.chart.sizes) ? item.chart.sizes : [];
       if (!(target > 0) || !sizes.length) return null;
       const salesWeights = sizes.map((size) => Math.max(0, num(size.n)));
       const activeSizeCount = salesWeights.filter((weight) => weight > 0).length;
-      const weights = activeSizeCount <= 1
+      const weights = activeSizeCount <= 3
         ? sizes.map((size) => num(STANDARD_RESTOCK_WEIGHTS[String(size.s || '').trim()]))
         : salesWeights;
       if (!weights.some((weight) => weight > 0)) weights.fill(1);
@@ -1825,7 +1825,7 @@
           '<div class="stat"><div class="stat-l">创建日期</div><div class="stat-v" style="font-size:12px">' + esc(fmtDate(item.created)) + '</div></div>' +
         '</div>' +
         '<section class="section">' +
-          '<div class="section-h"><h2>尺码分布</h2><span title="最低20双；慢销款或只卖1个码的款按38-44码 3/4/6/6/5/3/2 标准备货比例；快销多码款按近30天尺码结构平滑，单码计划最多占订单40%">售 = 发货 · 存 = 74号仓 · 补 = 点数字微调 · 补后 = 存+补</span></div>' +
+          '<div class="section-h"><h2>尺码分布</h2><span title="最低20双；慢销款或只卖0~3个码的款按38-44码 3/4/6/6/5/3/2 标准备货比例；快销多码款按近30天尺码结构平滑，单码计划最多占订单40%">售 = 发货 · 存 = 74号仓 · 补 = 点数字微调 · 补后 = 存+补</span></div>' +
           '<div class="target-box">' +
             '<label for="stockTarget">目标备货</label>' +
             '<input class="target-input" id="stockTarget" type="text" inputmode="numeric" pattern="[0-9]*"' +
